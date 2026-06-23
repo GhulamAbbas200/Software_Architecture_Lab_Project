@@ -1,0 +1,116 @@
+@model IEnumerable<LMS.Models.Student>
+@{
+    var course = ViewBag.Course as LMS.Models.Course;
+    var selectedDate = (DateTime)ViewBag.SelectedDate;
+    var attendanceMap = ViewBag.AttendanceMap as Dictionary<int, string> ?? new Dictionary<int, string>();
+    ViewData["Title"] = "Attendance Sheet";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12 bg-white p-4 rounded-4 shadow-sm border d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-1 text-indigo-950">
+                    <i class="bi bi-calendar-check text-primary me-2"></i>Attendance Sheet
+                </h2>
+                <h6 class="text-secondary mb-0">Course: <strong>@course?.Title</strong></h6>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <form method="get" asp-action="Attendance" class="d-flex align-items-center gap-2">
+                    <input type="hidden" name="courseId" value="@course?.CourseId" />
+                    <label class="fw-semibold text-secondary small text-nowrap mb-0">Select Date:</label>
+                    <input type="date" name="date" class="form-control form-control-sm" 
+                           value="@selectedDate.ToString("yyyy-MM-dd")" onchange="this.form.submit()" />
+                </form>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-light-subtle shadow-sm rounded-4">
+        <div class="card-body p-4">
+            @if (Model.Any())
+            {
+                <form asp-action="SubmitAttendance" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="courseId" value="@course?.CourseId" />
+                    <input type="hidden" name="date" value="@selectedDate.ToString("yyyy-MM-dd")" />
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Email</th>
+                                    <th class="text-center" style="width: 350px;">Attendance Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var student in Model)
+                                {
+                                    var currentStatus = attendanceMap.ContainsKey(student.StudentId) 
+                                        ? attendanceMap[student.StudentId] 
+                                        : "Present"; // default
+                                    <tr>
+                                        <td class="fw-bold">@student.Name</td>
+                                        <td class="text-secondary small">@student.Email</td>
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center gap-3">
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" 
+                                                           name="statuses[@student.StudentId]" 
+                                                           id="status_p_@student.StudentId" 
+                                                           value="Present" 
+                                                           @(currentStatus == "Present" ? "checked" : "") />
+                                                    <label class="form-check-label badge bg-success text-wrap p-2 fw-normal" for="status_p_@student.StudentId">
+                                                        Present
+                                                    </label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" 
+                                                           name="statuses[@student.StudentId]" 
+                                                           id="status_a_@student.StudentId" 
+                                                           value="Absent" 
+                                                           @(currentStatus == "Absent" ? "checked" : "") />
+                                                    <label class="form-check-label badge bg-danger text-wrap p-2 fw-normal" for="status_a_@student.StudentId">
+                                                        Absent
+                                                    </label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" 
+                                                           name="statuses[@student.StudentId]" 
+                                                           id="status_l_@student.StudentId" 
+                                                           value="Late" 
+                                                           @(currentStatus == "Late" ? "checked" : "") />
+                                                    <label class="form-check-label badge bg-warning text-dark text-wrap p-2 fw-normal" for="status_l_@student.StudentId">
+                                                        Late
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save me-1"></i> Save Attendance
+                        </button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-info py-4 mb-0 text-center rounded-3">
+                    <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
+                    <h6>No Enrolled Students</h6>
+                    <p class="text-secondary small mb-0">No students are currently registered for this course to log attendance.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

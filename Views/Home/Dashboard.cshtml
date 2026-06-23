@@ -1,0 +1,242 @@
+@model LMS.DesignPatterns.Factory.IDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="bg-white p-4 rounded-4 shadow-sm border border-light-subtle d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="fw-bold mb-1"><i class="bi bi-speedometer2 text-primary me-2"></i>Dashboard</h2>
+                    <p class="text-muted mb-0">@Model.WelcomeMessage</p>
+                </div>
+                <span class="badge bg-indigo-100 text-indigo-700 px-3 py-2 fs-6 rounded-pill" style="background-color: #e0e7ff; color: #4338ca;">
+                    Role: <strong>@Model.Role</strong>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    @if (Model is AdminDashboardViewModel adminDb)
+    {
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card p-3 border-0 bg-primary text-white">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 uppercase fw-semibold small text-uppercase">Total Students</h6>
+                            <h2 class="fw-bold mb-0">@adminDb.TotalStudents</h2>
+                        </div>
+                        <i class="bi bi-people-fill fs-1 text-white-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 border-0 bg-success text-white">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 uppercase fw-semibold small text-uppercase">Total Instructors</h6>
+                            <h2 class="fw-bold mb-0">@adminDb.TotalInstructors</h2>
+                        </div>
+                        <i class="bi bi-person-workspace fs-1 text-white-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 border-0 bg-warning text-dark">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="text-dark-50 uppercase fw-semibold small text-uppercase text-uppercase">Total Courses</h6>
+                            <h2 class="fw-bold mb-0">@adminDb.TotalCourses</h2>
+                        </div>
+                        <i class="bi bi-book-half fs-1 text-dark-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 border-light-subtle">
+                    <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-gear-fill text-indigo-500 me-2"></i>Administration Actions</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="list-group list-group-flush">
+                            <a asp-controller="Admin" asp-action="Students" class="list-group-item list-group-item-action border-0 px-0 d-flex align-items-center">
+                                <span class="bg-light p-2 rounded-3 me-3"><i class="bi bi-people text-primary fs-5"></i></span>
+                                <div>
+                                    <h6 class="fw-semibold mb-0">Manage Students</h6>
+                                    <p class="text-muted small mb-0">View all enrolled students and legacy migrations.</p>
+                                </div>
+                            </a>
+                            <a asp-controller="Admin" asp-action="Courses" class="list-group-item list-group-item-action border-0 px-0 d-flex align-items-center">
+                                <span class="bg-light p-2 rounded-3 me-3"><i class="bi bi-journals text-success fs-5"></i></span>
+                                <div>
+                                    <h6 class="fw-semibold mb-0">Manage Courses</h6>
+                                    <p class="text-muted small mb-0">View courses, assign instructors, and configure metadata.</p>
+                                </div>
+                            </a>
+                            <a asp-controller="Admin" asp-action="Migration" class="list-group-item list-group-item-action border-0 px-0 d-flex align-items-center">
+                                <span class="bg-light p-2 rounded-3 me-3"><i class="bi bi-arrow-left-right text-warning fs-5"></i></span>
+                                <div>
+                                    <h6 class="fw-semibold mb-0">Legacy Migration Adapter</h6>
+                                    <p class="text-muted small mb-0">Translate Legacy records (`LegacyStudent`) into the new database.</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 border-light-subtle">
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-secondary me-2"></i>System Status</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="p-3 bg-light rounded-3 mb-3 border">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-secondary small fw-semibold">Database Engine:</span>
+                                <span class="badge bg-success">MS SQL Server (Running)</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-secondary small fw-semibold">Audit Logging:</span>
+                                <span class="badge bg-info">Singleton Logger Active</span>
+                            </div>
+                        </div>
+                        <p class="text-muted small">All modifications to students, enrollments, courses, or grading are tracked instantly to `lms_audit.log` via the thread-safe Singleton Logger.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (Model is InstructorDashboardViewModel instructorDb)
+    {
+        <div class="row">
+            <div class="col-md-8 mb-4">
+                <div class="card border-light-subtle h-100">
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Assigned Courses</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        @if (instructorDb.AssignedCourses.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Course Title</th>
+                                            <th>Description</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var course in instructorDb.AssignedCourses)
+                                        {
+                                            <tr>
+                                                <td class="fw-bold text-dark">@course.Title</td>
+                                                <td class="text-muted small">@course.Description</td>
+                                                <td class="text-end">
+                                                    <a asp-controller="Instructor" asp-action="CreateAssignment" asp-route-courseId="@course.CourseId" class="btn btn-sm btn-outline-primary me-1">
+                                                        <i class="bi bi-plus-circle me-1"></i> Assignment
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info py-3 mb-0">
+                                <i class="bi bi-info-circle me-2"></i> You are not assigned to teach any courses.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card border-light-subtle h-100">
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-card-checklist text-indigo-500 me-2"></i>Instructor Profile</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <div class="d-inline-flex bg-indigo-50 p-3 rounded-circle text-primary mb-2" style="background-color: #f5f3ff;">
+                                <i class="bi bi-person-badge fs-1" style="color: #6366f1;"></i>
+                            </div>
+                            <h6 class="fw-bold mb-0">Department: @instructorDb.Department</h6>
+                            <span class="text-secondary small">Faculty of Computing</span>
+                        </div>
+                        <div class="d-grid">
+                            <a asp-controller="Instructor" asp-action="Index" class="btn btn-outline-indigo" style="color: #4f46e5; border-color: #4f46e5;">
+                                <i class="bi bi-folder-fill me-2"></i>Manage Courses & Grading
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (Model is StudentDashboardViewModel studentDb)
+    {
+        <div class="row">
+            <div class="col-md-8 mb-4">
+                <div class="card border-light-subtle h-100">
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-patch-check-fill text-success me-2"></i>Your Course Enrollments</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        @if (studentDb.Enrollments.Any())
+                        {
+                            <div class="list-group list-group-flush">
+                                @foreach (var enrollment in studentDb.Enrollments)
+                                {
+                                    <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-indigo-900">@enrollment.Course?.Title</h6>
+                                            <small class="text-secondary">Enrolled on: @enrollment.EnrollmentDate.ToString("yyyy-MM-dd")</small>
+                                        </div>
+                                        <span class="badge bg-light text-dark border">Active</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info py-4 mb-0 text-center">
+                                <i class="bi bi-info-circle-fill d-block fs-2 mb-2 text-info"></i>
+                                <h6 class="fw-bold mb-1">Not Enrolled in Any Courses Yet</h6>
+                                <p class="text-secondary small mb-3">Begin by browsing and selecting courses for registration.</p>
+                                <a asp-controller="Student" asp-action="Enroll" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-journal-plus me-1"></i> Register Now
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card border-light-subtle h-100">
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-award-fill text-warning me-2"></i>Academic Summary</h5>
+                    </div>
+                    <div class="card-body p-4 text-center">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-warning-subtle text-warning rounded-circle mb-3" style="width: 80px; height: 80px; background-color: #fef3c7;">
+                            <i class="bi bi-trophy fs-1" style="color: #d97706;"></i>
+                        </div>
+                        <h6 class="text-secondary small text-uppercase fw-semibold mb-1">Average Grade</h6>
+                        <h2 class="fw-bold mb-3 text-dark">@studentDb.AverageGrade.ToString("F1")%</h2>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Student" asp-action="Grades" class="btn btn-outline-warning" style="color: #d97706; border-color: #f59e0b;">
+                                <i class="bi bi-list-check me-2"></i>View Assignment Grades
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

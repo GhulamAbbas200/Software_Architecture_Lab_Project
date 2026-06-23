@@ -1,0 +1,162 @@
+@model IEnumerable<LMS.Models.LegacyStudent>
+@{
+    ViewData["Title"] = "Legacy Student Migration";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="bg-white p-4 rounded-4 shadow-sm border border-light-subtle d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="fw-bold mb-1 text-indigo-950"><i class="bi bi-arrow-left-right text-indigo-600 me-2"></i>Legacy Student Migrations</h2>
+                    <p class="text-muted mb-0">Translate Legacy Student records from old databases into modern Student models using the Adapter Pattern.</p>
+                </div>
+                <div class="bg-indigo-50 text-indigo-700 px-3 py-2 rounded-3 border border-indigo-100" style="background-color: #f5f3ff; color: #4f46e5;">
+                    Pattern: <strong>Adapter Pattern</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-light-subtle shadow-sm rounded-4 mb-4">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <h5 class="fw-bold mb-1 text-secondary">Incompatible Schemas Comparison</h5>
+            <p class="text-muted small mb-0">The adapter converts the legacy layout to the EF Core modern entity layout instantly.</p>
+        </div>
+        <div class="card-body px-4 pb-4">
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="bg-dark text-light p-3 rounded-3 font-monospace small">
+                        <span class="text-warning">struct</span> LegacyStudent {
+                            int Std_ID;
+                            string Std_Name;
+                            string Std_Email;
+                        }
+                    </div>
+                </div>
+                <div class="col-md-2 d-flex align-items-center justify-content-center text-secondary py-3">
+                    <i class="bi bi-arrow-right-circle-fill fs-2"></i>
+                </div>
+                <div class="col-md-5">
+                    <div class="bg-indigo-950 text-light p-3 rounded-3 font-monospace small" style="background-color: #1e1b4b;">
+                        <span class="text-info">class</span> Student {
+                            int StudentId;
+                            string Name;
+                            string Email;
+                            int UserId; <span class="text-white-50">// Linked user credentials</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-light-subtle shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <h5 class="fw-bold mb-0">Pending Migrations (@Model.Count() records remaining)</h5>
+        </div>
+        <div class="card-body p-4">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Legacy ID (Std_ID)</th>
+                                <th>Legacy Name (Std_Name)</th>
+                                <th>Legacy Email (Std_Email)</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var student in Model)
+                            {
+                                <tr>
+                                    <td><span class="badge bg-secondary font-monospace">@student.Std_ID</span></td>
+                                    <td class="fw-bold">@student.Std_Name</td>
+                                    <td>@student.Std_Email</td>
+                                    <td class="text-end">
+                                        <form asp-action="MigrateStudent" asp-route-id="@student.Std_ID" method="post" class="d-inline migration-form">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-primary btn-sm rounded-3 shadow-sm px-3">
+                                                <i class="bi bi-arrow-repeat me-1"></i> Adapt & Migrate
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-success py-4 mb-0 text-center rounded-3">
+                    <i class="bi bi-check-circle-fill fs-2 d-block text-success mb-2"></i>
+                    <h6 class="fw-bold">All Legacy Records Migrated!</h6>
+                    <p class="text-secondary small mb-0">There are no pending LegacyStudent records to migrate at this time.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal for AJAX Migration Result -->
+<div class="modal fade" id="migrationResultModal" tabindex="-1" aria-labelledby="migrationResultModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 shadow border-0">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="migrationResultModalLabel">Migration Result</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <div id="modalIconContainer" class="mb-3"></div>
+                <p id="modalMessage" class="fw-semibold text-secondary mb-0"></p>
+            </div>
+            <div class="modal-footer border-0 justify-content-center pt-0">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('.migration-form').on('submit', function (e) {
+                e.preventDefault();
+                var form = $(this);
+                var url = form.attr('action');
+                var data = form.serialize();
+
+                $.post(url, data, function (response) {
+                    var iconHtml = '';
+                    if (response.success) {
+                        iconHtml = '<i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>';
+                        $('#migrationResultModalLabel').text('Migration Successful');
+                        $('#modalMessage').text(response.message);
+
+                        // Reload lists when modal closes to show update
+                        $('#migrationResultModal').off('hidden.bs.modal').on('hidden.bs.modal', function () {
+                            location.reload();
+                        });
+                    } else {
+                        iconHtml = '<i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 3rem;"></i>';
+                        $('#migrationResultModalLabel').text('Migration Failed');
+                        $('#modalMessage').text(response.message);
+                    }
+                    $('#modalIconContainer').html(iconHtml);
+                    var modal = new bootstrap.Modal(document.getElementById('migrationResultModal'));
+                    modal.show();
+                }).fail(function () {
+                    $('#modalIconContainer').html('<i class="bi bi-x-circle-fill text-danger" style="font-size: 3rem;"></i>');
+                    $('#migrationResultModalLabel').text('Error');
+                    $('#modalMessage').text('A connection error occurred. Please try again.');
+                    var modal = new bootstrap.Modal(document.getElementById('migrationResultModal'));
+                    modal.show();
+                });
+            });
+        });
+    </script>
+}

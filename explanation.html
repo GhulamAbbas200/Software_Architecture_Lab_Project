@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS Architecture Analysis</title>
+    <style>
+        body {
+            font-family: 'Calibri', 'Segoe UI', Tahoma, sans-serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            margin: 2.5cm 2cm;
+            background: white;
+            color: #1e1e1e;
+        }
+
+        h1 {
+            font-size: 22pt;
+            color: #2c3e50;
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 6px;
+            margin-top: 30px;
+            font-weight: bold;
+        }
+
+        h2 {
+            font-size: 18pt;
+            color: #34495e;
+            border-bottom: 2px solid #bdc3c7;
+            padding-bottom: 4px;
+            margin-top: 24px;
+        }
+
+        h3 {
+            font-size: 14pt;
+            color: #2c3e50;
+            font-weight: 600;
+            margin-top: 18px;
+        }
+
+        h4 {
+            font-size: 12pt;
+            color: #2c3e50;
+            font-weight: 600;
+            margin-top: 14px;
+        }
+
+        p {
+            margin: 8px 0;
+        }
+
+        ul,
+        ol {
+            margin: 6px 0 12px 20px;
+        }
+
+        li {
+            margin-bottom: 4px;
+        }
+
+        code {
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 10pt;
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 12px 16px;
+            border-left: 4px solid #2980b9;
+            overflow-x: auto;
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 10pt;
+            border-radius: 4px;
+            margin: 12px 0;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 16px 0;
+            font-size: 11pt;
+        }
+
+        th {
+            background: #2c3e50;
+            color: white;
+            padding: 8px 12px;
+            text-align: left;
+            border: 1px solid #2c3e50;
+        }
+
+        td {
+            padding: 6px 12px;
+            border: 1px solid #bdc3c7;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .blockquote {
+            margin: 12px 0 12px 24px;
+            padding: 6px 12px;
+            border-left: 4px solid #7f8c8d;
+            background: #f0f0f0;
+            font-style: italic;
+        }
+
+        .toc {
+            background: #ecf0f1;
+            padding: 16px 24px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .toc ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .toc ul li {
+            margin: 4px 0;
+        }
+
+        .toc a {
+            text-decoration: none;
+            color: #2980b9;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .summary-table th {
+            background: #34495e;
+        }
+
+        hr {
+            border: 1px solid #bdc3c7;
+            margin: 30px 0;
+        }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 10pt;
+            color: #7f8c8d;
+            text-align: center;
+        }
+
+        .erd {
+            font-family: 'Courier New', monospace;
+            font-size: 9pt;
+            white-space: pre;
+            background: #f8f9fa;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            line-height: 1.4;
+        }
+
+        /* ===== DARK MODE OVERRIDES ===== */
+        body.dark-mode {
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+
+        body.dark-mode h1,
+        body.dark-mode h2,
+        body.dark-mode h3,
+        body.dark-mode h4 {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode h1 {
+            border-bottom-color: #4a6a8a;
+        }
+
+        body.dark-mode h2 {
+            border-bottom-color: #555;
+        }
+
+        body.dark-mode code {
+            background: #2d2d2d;
+            color: #d4d4d4;
+        }
+
+        body.dark-mode pre {
+            background: #2d2d2d;
+            border-left-color: #4a9eff;
+            color: #d4d4d4;
+        }
+
+        body.dark-mode table th {
+            background: #2a3a4a;
+            border-color: #2a3a4a;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode table td {
+            border-color: #444;
+        }
+
+        body.dark-mode table tr:nth-child(even) td {
+            background: #2a2a2a;
+        }
+
+        body.dark-mode .toc {
+            background: #2a2a2a;
+        }
+
+        body.dark-mode .toc a {
+            color: #6ab0f7;
+        }
+
+        body.dark-mode .blockquote {
+            background: #2a2a2a;
+            border-left-color: #777;
+        }
+
+        body.dark-mode .erd {
+            background: #222;
+            border-color: #444;
+            color: #d4d4d4;
+        }
+
+        body.dark-mode hr {
+            border-color: #444;
+        }
+
+        body.dark-mode .footer {
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Dark mode toggle button -->
+    <div style="position: fixed; top: 20px; right: 20px; z-index: 999;">
+        <button id="darkModeToggle"
+            style="padding: 8px 14px; border-radius: 20px; background: #2c3e50; color: white; border: none; cursor: pointer; font-size: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">
+            🌙 Dark
+        </button>
+    </div>
+    <!-- Title -->
+    <h1 style="border-bottom: none; text-align: center; font-size: 28pt; margin-top: 0;">🏗️ LMS Project — Software
+        Architecture Analysis</h1>
+    <p style="text-align: center; font-size: 14pt; color: #2c3e50;"><strong>System Architecture Lab — Project Evaluation
+            Document</strong></p>
+    <p style="text-align: center; font-size: 13pt; color: #2c3e50;">Learning Management System (LMS) · ASP.NET Core 8.0
+        MVC, Entity Framework Core, SQL Server</p>
+
+    <hr>
+
+    <!-- Table of Contents -->
+    <div class="toc">
+        <h2 style="margin-top: 0; border-bottom: none;">📑 Table of Contents</h2>
+        <ul>
+            <li><a href="#mvc">1. MVC Structure (Model-View-Controller)</a></li>
+            <li><a href="#ef">2. Entity Framework (ORM)</a></li>
+            <li><a href="#singleton">3. Singleton Pattern</a></li>
+            <li><a href="#factory">4. Factory Method Pattern</a></li>
+            <li><a href="#adapter">5. Adapter Pattern</a></li>
+            <li><a href="#dry">6. DRY Principle (Don't Repeat Yourself)</a></li>
+            <li><a href="#yagni">7. YAGNI Principle (You Aren't Gonna Need It)</a></li>
+            <li><a href="#solid">8. SOLID Principles (All 5)</a></li>
+            <li><a href="#additional">9. Additional Architectures Found</a></li>
+            <li><a href="#database">10. Database — Everything You Need to Know</a>
+                <ul>
+                    <li><a href="#db-connect">10.1 How the Database is Connected</a></li>
+                    <li><a href="#db-tables">10.2 All Database Tables (8 Tables)</a></li>
+                    <li><a href="#db-erd">10.3 Entity Relationship Diagram (ERD)</a></li>
+                    <li><a href="#db-fluent">10.4 How Relationships are Configured (Fluent API)</a></li>
+                    <li><a href="#db-nav">10.5 Navigation Properties</a></li>
+                    <li><a href="#db-eager">10.6 Eager Loading with .Include()</a></li>
+                    <li><a href="#db-codefirst">10.7 Code-First Approach</a></li>
+                    <li><a href="#db-seeding">10.8 Database Seeding (Sample Data)</a></li>
+                    <li><a href="#db-flow">10.9 Data Flow — From User Action to Database</a></li>
+                    <li><a href="#db-nuget">10.10 NuGet Packages for Database</a></li>
+                    <li><a href="#db-summary">10.11 Summary — Key Database Concepts in One Place</a></li>
+                </ul>
+            </li>
+            <li><a href="#summary">Quick Reference Summary Table</a></li>
+            <li><a href="#folder">Project Folder Structure Overview</a></li>
+        </ul>
+    </div>
+
+    <!-- ============ SECTION 1 ============ -->
+    <h1 id="mvc">1. 📐 MVC Structure (Model-View-Controller)</h1>
+    <h3>What is it?</h3>
+    <p>MVC splits the application into three separate parts so each part has one clear job:</p>
+    <ul>
+        <li><strong>Model</strong> = The data (what information exists — students, courses, grades)</li>
+        <li><strong>View</strong> = The UI (what the user actually sees on the screen — HTML pages)</li>
+        <li><strong>Controller</strong> = The brain (handles user actions and decides what data to show)</li>
+    </ul>
+    <p>Think of it like a restaurant: the <strong>Model</strong> is the food ingredients, the
+        <strong>Controller</strong> is the waiter who takes your order, and the <strong>View</strong> is the plate the
+        food is served on.</p>
+
+    <h3>Where is it implemented?</h3>
+    <table>
+        <tr>
+            <th>Layer</th>
+            <th>Folder</th>
+            <th>Files</th>
+        </tr>
+        <tr>
+            <td><strong>Models</strong></td>
+            <td><code>Models/</code></td>
+            <td><code>User.cs</code>, <code>Student.cs</code>, <code>Course.cs</code>, <code>Instructor.cs</code>,
+                <code>Enrollment.cs</code>, <code>Assignment.cs</code>, <code>Grade.cs</code>,
+                <code>Attendance.cs</code></td>
+        </tr>
+        <tr>
+            <td><strong>Views</strong></td>
+            <td><code>Views/</code></td>
+            <td><code>Views/Admin/</code>, <code>Views/Student/</code>, <code>Views/Instructor/</code>,
+                <code>Views/Account/</code>, <code>Views/Home/</code>, <code>Views/Shared/</code></td>
+        </tr>
+        <tr>
+            <td><strong>Controllers</strong></td>
+            <td><code>Controllers/</code></td>
+            <td><code>AdminController.cs</code>, <code>StudentController.cs</code>,
+                <code>InstructorController.cs</code>, <code>AccountController.cs</code>, <code>HomeController.cs</code>
+            </td>
+        </tr>
+    </table>
+
+    <h3>How it works in this project</h3>
+    <p>The MVC routing is configured in <strong>Program.cs</strong> (Lines 83–85):</p>
+    <pre>app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");</pre>
+    <p>When a user visits <code>/Admin/Students</code>, ASP.NET Core calls the <code>Students()</code> method in
+        <code>AdminController</code>, which fetches the student data (Model), and sends it to the
+        <code>Students.cshtml</code> View to display.</p>
+    <hr>
+
+    <!-- ============ SECTION 2 ============ -->
+    <h1 id="ef">2. 🗄️ Entity Framework (ORM)</h1>
+    <h3>What is it?</h3>
+    <p>Entity Framework (EF) lets you talk to your SQL Server database using C# code instead of writing raw SQL queries.
+        You create C# classes (models), and EF automatically maps them to database tables.</p>
+    <p>It's like having a translator between your C# code and the database.</p>
+
+    <h3>Where is it implemented?</h3>
+    <table>
+        <tr>
+            <th>File</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td><code>Data/LmsDbContext.cs</code></td>
+            <td><strong>The database context</strong> — tells EF which tables exist (<code>DbSet&lt;User&gt;</code>,
+                <code>DbSet&lt;Student&gt;</code>, <code>DbSet&lt;Course&gt;</code>, etc.) and how they are related
+                (foreign keys, cascade delete rules)</td>
+        </tr>
+        <tr>
+            <td><code>Data/DbInitializer.cs</code></td>
+            <td><strong>Database seeder</strong> — automatically fills the database with sample data (admin user,
+                instructor, student, courses) when the app first runs</td>
+        </tr>
+        <tr>
+            <td><code>LMS.csproj</code> (Lines 10–19)</td>
+            <td>EF NuGet packages: <code>Microsoft.EntityFrameworkCore</code> v8.0.4 + <code>SqlServer</code> +
+                <code>Design</code> + <code>Tools</code></td>
+        </tr>
+        <tr>
+            <td><code>Program.cs</code> (Lines 19–20)</td>
+            <td>Registers DbContext with SQL Server connection string</td>
+        </tr>
+        <tr>
+            <td>All <strong>Model</strong> files</td>
+            <td>Each model class = one database table (e.g., <code>Student</code> class → <code>Students</code> table)
+            </td>
+        </tr>
+    </table>
+
+    <h3>Key EF features used</h3>
+    <ul>
+        <li><strong>Fluent API</strong> for relationships in <code>LmsDbContext.cs</code> (Lines 19–108) — e.g.,
+            <code>HasOne</code>, <code>WithMany</code>, <code>HasForeignKey</code>, <code>OnDelete</code></li>
+        <li><strong>Navigation Properties</strong> in models — e.g., <code>Student.Enrollments</code>,
+            <code>Course.Instructor</code></li>
+        <li><strong>Eager Loading</strong> with <code>.Include()</code> in services — e.g.,
+            <code>_courseRepo.GetAll().Include(c =&gt; c.Instructor)</code></li>
+        <li><strong>Code-First approach</strong> — the database schema is generated from C# classes, not the other way
+            around</li>
+    </ul>
+
+    <h3>Example — LmsDbContext.cs:</h3>
+    <pre>public class LmsDbContext : DbContext
+{
+    public DbSet&lt;User&gt; Users =&gt; Set&lt;User&gt;();
+    public DbSet&lt;Student&gt; Students =&gt; Set&lt;Student&gt;();
+    public DbSet&lt;Course&gt; Courses =&gt; Set&lt;Course&gt;();
+    // ... more DbSets
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // Fluent API relationship: A Student belongs to one User
+        modelBuilder.Entity&lt;Student&gt;()
+            .HasOne(s =&gt; s.User)
+            .WithOne(u =&gt; u.Student)
+            .HasForeignKey&lt;Student&gt;(s =&gt; s.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}</pre>
+    <hr>
+
+    <!-- ============ SECTION 3 ============ -->
+    <h1 id="singleton">3. 🔒 Singleton Pattern</h1>
+    <h3>What is it?</h3>
+    <p>Singleton means: <strong>only ONE copy of this class can ever exist in the entire application</strong>. No matter
+        how many times you ask for it, you always get the same single object.</p>
+    <p>Think of it like a school having only one principal — everyone talks to the same principal, not a new one each
+        time.</p>
+
+    <h3>Where is it implemented?</h3>
+    <p><strong>File:</strong> <code>DesignPatterns/Singleton/CourseManagementLogger.cs</code></p>
+    <pre>public sealed class CourseManagementLogger
+{
+    // Only ONE instance is ever created (using Lazy&lt;T&gt; for thread-safety)
+    private static readonly Lazy&lt;CourseManagementLogger&gt; _instance = 
+        new Lazy&lt;CourseManagementLogger&gt;(() =&gt; new CourseManagementLogger());
+
+    // Constructor is PRIVATE — nobody outside can do "new CourseManagementLogger()"
+    private CourseManagementLogger()
+    {
+        _logFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "lms_audit.log");
+    }
+
+    // Everyone calls this to get the SAME single instance
+    public static CourseManagementLogger GetInstance() =&gt; _instance.Value;
+
+    public void Log(string message)
+    {
+        lock (_lockObj)  // Thread-safe file writing
+        {
+            using var writer = new StreamWriter(_logFilePath, true);
+            writer.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}");
+        }
+    }
+}</pre>
+
+    <h3>Singleton characteristics visible in the code</h3>
+    <table>
+        <tr>
+            <th>#</th>
+            <th>Characteristic</th>
+            <th>How it's implemented</th>
+        </tr>
+        <tr>
+            <td>1</td>
+            <td><code>sealed</code> class</td>
+            <td>Cannot be inherited (Line 6)</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td><code>private</code> constructor</td>
+            <td>Prevents <code>new CourseManagementLogger()</code> from outside (Line 14)</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td><code>static readonly Lazy&lt;T&gt;</code></td>
+            <td>Guarantees only one instance, even with multiple threads (Lines 8–9)</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td><code>GetInstance()</code> method</td>
+            <td>The only way to access the single instance (Line 19)</td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td><code>lock</code> object</td>
+            <td>Ensures thread-safe file writes (Line 23)</td>
+        </tr>
+    </table>
+
+    <h3>Where is the Singleton used?</h3>
+    <table>
+        <tr>
+            <th>File</th>
+            <th>Line</th>
+        </tr>
+        <tr>
+            <td><code>Services/Implementations/UserService.cs</code></td>
+            <td><code>_logger = CourseManagementLogger.GetInstance();</code> (Line 29)</td>
+        </tr>
+        <tr>
+            <td><code>Services/Implementations/EnrollmentService.cs</code></td>
+            <td><code>_logger = CourseManagementLogger.GetInstance();</code> (Line 21)</td>
+        </tr>
+        <tr>
+            <td><code>Services/Implementations/LegacyStudentService.cs</code></td>
+            <td><code>_logger = CourseManagementLogger.GetInstance();</code> (Line 32)</td>
+        </tr>
+    </table>
+    <p>All three services share the <strong>exact same logger instance</strong>, and all log messages go to the same
+        <code>lms_audit.log</code> file.</p>
+    <hr>
+
+    <!-- ============ SECTION 4 ============ -->
+    <h1 id="factory">4. 🏭 Factory Method Pattern</h1>
+    <h3>What is it?</h3>
+    <p>The Factory Method creates <strong>different types of objects</strong> based on some input, without the caller
+        needing to know which exact class is being created.</p>
+    <p>Think of it like a vending machine — you press a button (Admin, Student, Instructor) and the machine gives you a
+        different product each time, but you don't need to know how it's made inside.</p>
+
+    <h3>Where is it implemented?</h3>
+    <table>
+        <tr>
+            <th>File</th>
+            <th>Role</th>
+        </tr>
+        <tr>
+            <td><code>DesignPatterns/Factory/IDashboardViewModel.cs</code></td>
+            <td><strong>Common Interface</strong> — defines what every dashboard must have (<code>Role</code>,
+                <code>WelcomeMessage</code>)</td>
+        </tr>
+        <tr>
+            <td><code>DesignPatterns/Factory/DashboardFactory.cs</code></td>
+            <td><strong>The Factory</strong> — <code>CreateDashboard(role, userId)</code> returns a different dashboard
+                based on role</td>
+        </tr>
+        <tr>
+            <td><code>DesignPatterns/Factory/ViewModels/AdminDashboardViewModel.cs</code></td>
+            <td><strong>Product A</strong> — Admin dashboard with total counts</td>
+        </tr>
+        <tr>
+            <td><code>DesignPatterns/Factory/ViewModels/InstructorDashboardViewModel.cs</code></td>
+            <td><strong>Product B</strong> — Instructor dashboard with assigned courses</td>
+        </tr>
+        <tr>
+            <td><code>DesignPatterns/Factory/ViewModels/StudentDashboardViewModel.cs</code></td>
+            <td><strong>Product C</strong> — Student dashboard with enrollments &amp; grades</td>
+        </tr>
+    </table>
+
+    <h3>How it works</h3>
+    <pre>// DashboardFactory.cs — CreateDashboard() method:
+public IDashboardViewModel CreateDashboard(string role, int userId)
+{
+    switch (role.Trim())
+    {
+        case "Admin":
+            return new AdminDashboardViewModel
+            {
+                TotalStudents = _studentRepo.GetAll().Count(),
+                TotalInstructors = _instructorRepo.GetAll().Count(),
+                TotalCourses = _courseRepo.GetAll().Count()
+            };
+        case "Instructor":
+            return new InstructorDashboardViewModel { ... };
+        case "Student":
+            return new StudentDashboardViewModel { ... };
+        default:
+            throw new ArgumentException("Invalid user role");
+    }
+}</pre>
+
+    <h3>Where is the Factory used?</h3>
+    <p>In <strong>HomeController.cs</strong> (Lines 35–36):</p>
+    <pre>// The controller doesn't care WHICH dashboard type is returned — the factory handles it
+var viewModel = _dashboardFactory.CreateDashboard(role, userId.Value);
+return View(viewModel);</pre>
+    <p>The <code>HomeController</code> doesn't need <code>if/else</code> blocks for each role — the Factory takes care
+        of creating the correct dashboard. If you add a new role in the future, you only modify the Factory, not the
+        Controller.</p>
+    <hr>
+
+    <!-- ============ SECTION 5 ============ -->
+    <h1 id="adapter">5. 🔌 Adapter Pattern</h1>
+    <h3>What is it?</h3>
+    <p>The Adapter Pattern converts an <strong>old/incompatible format into a new format</strong> that your system can
+        understand.</p>
+    <p>Think of it like a travel power adapter — your Pakistani plug doesn't fit in a European socket, so you use an
+        adapter to bridge the gap. The legacy system has different field names, and the adapter translates them.</p>
+
+    <h3>Where is it implemented?</h3>
+    <table>
+        <tr>
+            <th>File</th>
+            <th>Role</th>
+        </tr>
+        <tr>
+            <td><code>Models/LegacyStudent.cs</code></td>
+            <td><strong>Old system format</strong> — uses <code>Std_ID</code>, <code>Std_Name</code>,
+                <code>Std_Email</code> (legacy naming)</td>
+        </tr>
+        <tr>
+            <td><code>Models/Student.cs</code></td>
+            <td><strong>New system format</strong> — uses <code>StudentId</code>, <code>Name</code>, <code>Email</code>
+                (modern naming)</td>
+        </tr>
+        <tr>
+            <td><code>DesignPatterns/Adapter/StudentAdapter.cs</code></td>
+            <td><strong>The Adapter</strong> — translates Legacy → Modern</td>
+        </tr>
+    </table>
+
+    <h3>How the mapping works</h3>
+    <pre>// LegacyStudent.cs (OLD format)
+public class LegacyStudent
+{
+    public int Std_ID { get; set; }
+    public string Std_Name { get; set; }
+    public string Std_Email { get; set; }
+}
+
+// Student.cs (NEW format)
+public class Student
+{
+    public int StudentId { get; set; }
+    public string Name { get; set; }
+    public string Email { get; set; }
+}
+
+// StudentAdapter.cs (THE ADAPTER — bridges old → new)
+public class StudentAdapter
+{
+    private readonly LegacyStudent _legacyStudent;
+
+    public StudentAdapter(LegacyStudent legacyStudent)
+    {
+        _legacyStudent = legacyStudent;
+    }
+
+    public Student GetStudent()
+    {
+        return new Student
+        {
+            StudentId = _legacyStudent.Std_ID,    // Std_ID   → StudentId
+            Name      = _legacyStudent.Std_Name,   // Std_Name → Name
+            Email     = _legacyStudent.Std_Email    // Std_Email → Email
+        };
+    }
+}</pre>
+
+    <h3>Where is the Adapter used?</h3>
+    <p>In <strong>LegacyStudentService.cs</strong> (Lines 79–80) during student migration:</p>
+    <pre>var adapter = new StudentAdapter(legacyStudent);
+var adaptedStudent = adapter.GetStudent();
+
+// Now we can use adaptedStudent.Name and adaptedStudent.Email 
+// instead of dealing with Std_Name and Std_Email
+existingStudent.Name = adaptedStudent.Name;
+existingStudent.Email = adaptedStudent.Email;</pre>
+    <p>The Admin triggers migration from <strong>AdminController.cs</strong> → <code>MigrateStudent()</code> action
+        (Lines 362–377).</p>
+    <hr>
+
+    <!-- ============ SECTION 6 ============ -->
+    <h1 id="dry">6. ♻️ DRY Principle (Don't Repeat Yourself)</h1>
+    <h3>What is it?</h3>
+    <p>DRY means: <strong>write code once and reuse it everywhere</strong> instead of copy-pasting the same logic in 10
+        places. If you need to change something, you change it in ONE place, and it's updated everywhere.</p>
+    <p>Think of it like a contact saved in your phone — you don't write the number on 5 separate papers; you save it
+        once and refer to it whenever needed.</p>
+
+    <h3>Where is it implemented?</h3>
+    <h4>Example 1: Generic Repository (One class for ALL database operations)</h4>
+    <p>Instead of writing separate <code>StudentRepository</code>, <code>CourseRepository</code>,
+        <code>InstructorRepository</code> (repeating the same Add/Update/Delete/GetAll code 8 times), the project uses
+        ONE generic repository:</p>
+    <p><strong>Files:</strong> <code>Data/Repositories/IRepository.cs</code> +
+        <code>Data/Repositories/Repository.cs</code></p>
+    <pre>// ONE class handles ALL entity types — Student, Course, Instructor, etc.
+public class Repository&lt;T&gt; : IRepository&lt;T&gt; where T : class
+{
+    public IQueryable&lt;T&gt; GetAll() =&gt; _dbSet;
+    public async Task&lt;T?&gt; GetByIdAsync(int id) =&gt; await _dbSet.FindAsync(id);
+    public async Task AddAsync(T entity) =&gt; await _dbSet.AddAsync(entity);
+    public void Update(T entity) =&gt; _dbSet.Update(entity);
+    public void Delete(T entity) =&gt; _dbSet.Remove(entity);
+    public async Task SaveChangesAsync() =&gt; await _context.SaveChangesAsync();
+}</pre>
+    <p>Without DRY, you would have 8 separate repository classes all with the same CRUD code. With DRY, it's written
+        once and works for every entity.</p>
+
+    <h4>Example 2: Service Layer avoids repeating business logic in controllers</h4>
+    <p>The CRUD operations are written once in service classes (<code>StudentService</code>, <code>CourseService</code>,
+        etc.) and called from multiple places. The controller never directly accesses the database — it calls the
+        service.</p>
+
+    <h4>Example 3: Role-checking helper methods</h4>
+    <p>Each controller has a private helper to check authorization instead of repeating the session check code:</p>
+    <pre>// Written ONCE in AdminController (Lines 33–37)
+private bool IsAdmin()
+{
+    var role = HttpContext.Session.GetString("Role");
+    return role == "Admin";
+}
+// Then reused in EVERY action method:
+if (!IsAdmin()) return RedirectToAction("Login", "Account");</pre>
+    <p>Same pattern in <code>StudentController.cs</code> (<code>IsStudent()</code>) and
+        <code>InstructorController.cs</code> (<code>IsInstructor()</code>).</p>
+
+    <h4>Example 4: <code>HashPassword()</code> reused</h4>
+    <p>The password hashing logic exists in <code>UserService.cs</code> (Lines 139–151) and is called from
+        <code>ValidateUserAsync()</code>, <code>RegisterUserAsync()</code>, and <code>UpdateUserAsync()</code> — written
+        once, used three times.</p>
+    <hr>
+
+    <!-- ============ SECTION 7 ============ -->
+    <h1 id="yagni">7. 🚫 YAGNI Principle (You Aren't Gonna Need It)</h1>
+    <h3>What is it?</h3>
+    <p>YAGNI means: <strong>don't build features you don't need right now</strong>. Only code what's required today.
+        Don't add extra complexity "just in case" someone might need it someday.</p>
+    <p>Think of it like packing for a trip — pack only what you'll actually wear, not your entire wardrobe "just in
+        case."</p>
+
+    <h3>Where is it implemented?</h3>
+    <h4>Example 1: Simple Session Authentication</h4>
+    <p>Instead of implementing the full ASP.NET Identity system (with roles, claims, tokens, two-factor auth, email
+        confirmation, password recovery, etc.), the project uses <strong>simple session-based login</strong> — just
+        what's needed:</p>
+    <pre>// AccountController.cs (Lines 46–48)
+HttpContext.Session.SetInt32("UserId", user.UserId);
+HttpContext.Session.SetString("Username", user.Username);
+HttpContext.Session.SetString("Role", user.Role);</pre>
+    <p>Full Identity Framework would be overkill for a lab project — YAGNI in action.</p>
+
+    <h4>Example 2: Models have only necessary properties</h4>
+    <p>The <code>Student.cs</code> model only has <code>StudentId</code>, <code>UserId</code>, <code>Name</code>,
+        <code>Email</code> — no unnecessary fields like <code>Address</code>, <code>PhoneNumber</code>,
+        <code>DateOfBirth</code>, <code>ProfilePicture</code>, etc. Only what the LMS actually uses.</p>
+
+    <h4>Example 3: No over-engineered features</h4>
+    <ul>
+        <li>No REST API endpoints (only MVC views — because the project doesn't need an API)</li>
+        <li>No caching layer (the data volume is small, so caching would be unnecessary complexity)</li>
+        <li>No message queues or background job processors</li>
+        <li>The <code>LoginViewModel</code> has only <code>Username</code> and <code>Password</code> — nothing extra
+        </li>
+    </ul>
+
+    <h4>Example 4: Simple string-based roles</h4>
+    <p>Roles are stored as simple strings (<code>"Admin"</code>, <code>"Student"</code>, <code>"Instructor"</code>) in
+        <code>User.cs</code> (Line 8), not a complex role management system with permissions tables.</p>
+    <hr>
+
+    <!-- ============ SECTION 8 ============ -->
+    <h1 id="solid">8. 🏛️ SOLID Principles</h1>
+
+    <h3>S — Single Responsibility Principle (SRP)</h3>
+    <p><strong>What is it?</strong> Each class should have <strong>ONE job</strong> and <strong>ONE reason to
+            change</strong>. A class that does too many things is hard to maintain.</p>
+    <p><strong>Where is it implemented?</strong></p>
+    <table>
+        <tr>
+            <th>Class</th>
+            <th>Its ONE responsibility</th>
+        </tr>
+        <tr>
+            <td><code>AdminController.cs</code></td>
+            <td>Handle HTTP requests for admin pages only</td>
+        </tr>
+        <tr>
+            <td><code>StudentService.cs</code></td>
+            <td>Business logic for student operations only</td>
+        </tr>
+        <tr>
+            <td><code>CourseService.cs</code></td>
+            <td>Business logic for course operations only</td>
+        </tr>
+        <tr>
+            <td><code>UserService.cs</code></td>
+            <td>User authentication, registration, management only</td>
+        </tr>
+        <tr>
+            <td><code>CourseManagementLogger.cs</code></td>
+            <td>Logging to audit file only</td>
+        </tr>
+        <tr>
+            <td><code>LmsDbContext.cs</code></td>
+            <td>Database configuration and schema only</td>
+        </tr>
+        <tr>
+            <td><code>DashboardFactory.cs</code></td>
+            <td>Creating the right dashboard only</td>
+        </tr>
+        <tr>
+            <td><code>StudentAdapter.cs</code></td>
+            <td>Converting legacy student to modern student only</td>
+        </tr>
+    </table>
+    <p>Each service handles only ONE entity type. The controller doesn't do database work. The model doesn't do business
+        logic. Everything has one clear job.</p>
+
+    <h3>O — Open/Closed Principle (OCP)</h3>
+    <p><strong>What is it?</strong> Classes should be <strong>open for extension</strong> (you can add new behavior) but
+        <strong>closed for modification</strong> (you don't need to edit existing code to add new behavior).</p>
+    <p><strong>Where is it implemented?</strong></p>
+    <p><strong>Factory Pattern — Add new roles without modifying existing ViewModels:</strong><br>
+        The <code>IDashboardViewModel</code> interface is open for extension:
+    <ul>
+        <li>Currently: <code>AdminDashboardViewModel</code>, <code>InstructorDashboardViewModel</code>,
+            <code>StudentDashboardViewModel</code> all implement it</li>
+        <li>To add a <strong>new role</strong> (e.g., "Parent"), you <strong>create a new class</strong>
+            <code>ParentDashboardViewModel</code> implementing <code>IDashboardViewModel</code> and add one case in the
+            factory — you <strong>never modify</strong> the existing Admin/Student/Instructor classes</li>
+    </ul>
+    </p>
+    <p><strong>Generic Repository — Works for any new entity:</strong><br>
+        <code>Repository.cs</code> — If you add a new model (e.g., <code>Department</code>), you don't modify
+        <code>Repository&lt;T&gt;</code>. You just register <code>IRepository&lt;Department&gt;</code> and it works out
+        of the box.
+    </p>
+    <p><strong>Service Interfaces:</strong><br>
+        Adding a new service (e.g., <code>INotificationService</code>) doesn't require modifying any existing service.
+    </p>
+
+    <h3>L — Liskov Substitution Principle (LSP)</h3>
+    <p><strong>What is it?</strong> Any child class should be able to <strong>replace its parent class without breaking
+            anything</strong>. If your code expects a parent type, any child type should work perfectly.</p>
+    <p><strong>Where is it implemented?</strong></p>
+    <p><strong>Dashboard Viewmodels:</strong></p>
+    <pre>IDashboardViewModel (parent interface)
+   ├── AdminDashboardViewModel      ← can substitute for IDashboardViewModel ✅
+   ├── InstructorDashboardViewModel  ← can substitute for IDashboardViewModel ✅
+   └── StudentDashboardViewModel     ← can substitute for IDashboardViewModel ✅</pre>
+    <p>In <code>HomeController.cs</code> (Line 36):</p>
+    <pre>IDashboardViewModel viewModel = _dashboardFactory.CreateDashboard(role, userId.Value);
+return View(viewModel);</pre>
+    <p>The controller receives an <code>IDashboardViewModel</code> — it could be ANY of the three types, and it works
+        perfectly. You can substitute any child for the parent without breaking anything.</p>
+    <p><strong>IRepository&lt;T&gt; / Repository&lt;T&gt;:</strong><br>
+        Any <code>IRepository&lt;Student&gt;</code>, <code>IRepository&lt;Course&gt;</code>,
+        <code>IRepository&lt;Instructor&gt;</code> can be used wherever <code>IRepository&lt;T&gt;</code> is expected —
+        they all follow the same contract.</p>
+
+    <h3>I — Interface Segregation Principle (ISP)</h3>
+    <p><strong>What is it?</strong> Don't force a class to implement methods it doesn't need. Make <strong>small,
+            focused interfaces</strong> instead of one giant interface.</p>
+    <p>Think of it like a TV remote — you don't want a universal remote with 200 buttons when you only need 5.</p>
+    <p><strong>Where is it implemented?</strong></p>
+    <p>Each service has <strong>its own separate, focused interface</strong>:</p>
+    <table>
+        <tr>
+            <th>Interface</th>
+            <th>Number of Methods</th>
+        </tr>
+        <tr>
+            <td><code>ICourseService.cs</code></td>
+            <td>6</td>
+        </tr>
+        <tr>
+            <td><code>IStudentService.cs</code></td>
+            <td>6</td>
+        </tr>
+        <tr>
+            <td><code>IUserService.cs</code></td>
+            <td>7</td>
+        </tr>
+        <tr>
+            <td><code>IInstructorService.cs</code></td>
+            <td>6</td>
+        </tr>
+        <tr>
+            <td><code>IEnrollmentService.cs</code></td>
+            <td>4</td>
+        </tr>
+        <tr>
+            <td><code>IAssignmentService.cs</code></td>
+            <td>5</td>
+        </tr>
+        <tr>
+            <td><code>IGradeService.cs</code></td>
+            <td>4</td>
+        </tr>
+        <tr>
+            <td><code>IAttendanceService.cs</code></td>
+            <td>4</td>
+        </tr>
+        <tr>
+            <td><code>ILegacyStudentService.cs</code></td>
+            <td>2</td>
+        </tr>
+        <tr>
+            <td><code>IDashboardViewModel.cs</code></td>
+            <td>2 properties</td>
+        </tr>
+    </table>
+    <p>Instead of having one massive <code>ILmsService</code> with 50+ methods that every class would need to implement,
+        the project has <strong>9 small, focused interfaces</strong>. A class that only needs course operations depends
+        on <code>ICourseService</code> — it never sees student or grade methods.</p>
+
+    <h3>D — Dependency Inversion Principle (DIP)</h3>
+    <p><strong>What is it?</strong> High-level code (controllers) should NOT depend on low-level code (database access)
+        directly. Both should depend on <strong>abstractions (interfaces)</strong>.</p>
+    <p>Think of it like a charger — your phone depends on the USB port (abstraction), not on a specific cable brand.</p>
+    <p><strong>Where is it implemented?</strong></p>
+    <p><strong>Controllers depend on interfaces, NOT concrete classes:</strong></p>
+    <pre>// AdminController.cs — depends on INTERFACES (abstractions), not implementations
+public class AdminController : Controller
+{
+    private readonly IStudentService _studentService;    // ← Interface, not StudentService
+    private readonly ICourseService _courseService;       // ← Interface, not CourseService
+    private readonly IUserService _userService;           // ← Interface, not UserService
+}</pre>
+    <p><strong>Services depend on IRepository&lt;T&gt;, NOT Repository&lt;T&gt;:</strong></p>
+    <pre>// CourseService.cs — depends on the INTERFACE
+public class CourseService : ICourseService
+{
+    private readonly IRepository&lt;Course&gt; _courseRepo;  // ← Interface, not concrete Repository&lt;Course&gt;
+}</pre>
+    <p><strong>Registered via Dependency Injection in Program.cs (Lines 35–46):</strong></p>
+    <pre>builder.Services.AddScoped(typeof(IRepository&lt;&gt;), typeof(Repository&lt;&gt;));
+builder.Services.AddScoped&lt;IStudentService, StudentService&gt;();
+builder.Services.AddScoped&lt;ICourseService, CourseService&gt;();
+// ... etc.</pre>
+    <p>The mapping from interface → implementation is defined in ONE place. If you want to swap
+        <code>StudentService</code> for a <code>MockStudentService</code> (for testing), you change ONE line — nothing
+        else needs to change.</p>
+    <hr>
+
+    <!-- ============ SECTION 9 ============ -->
+    <h1 id="additional">9. 🔍 Additional Architectures Found</h1>
+
+    <h2>9.1 Repository Pattern</h2>
+    <p><strong>What is it?</strong> A layer between your business logic and your database that hides all the database
+        details. Your services don't know or care whether data comes from SQL Server, a file, or an API — they just call
+        <code>GetAll()</code>, <code>AddAsync()</code>, etc.</p>
+    <p><strong>Where is it implemented?</strong></p>
+    <table>
+        <tr>
+            <th>File</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td><code>Data/Repositories/IRepository.cs</code></td>
+            <td>The generic interface: <code>GetAll()</code>, <code>GetByIdAsync()</code>, <code>AddAsync()</code>,
+                <code>Update()</code>, <code>Delete()</code>, <code>SaveChangesAsync()</code></td>
+        </tr>
+        <tr>
+            <td><code>Data/Repositories/Repository.cs</code></td>
+            <td>The implementation using EF Core <code>DbSet&lt;T&gt;</code></td>
+        </tr>
+    </table>
+    <p>This is a <strong>Generic Repository</strong> — one class works for all entities:
+        <code>IRepository&lt;Student&gt;</code>, <code>IRepository&lt;Course&gt;</code>,
+        <code>IRepository&lt;User&gt;</code>, etc.</p>
+
+    <h2>9.2 Dependency Injection (DI) Pattern</h2>
+    <p><strong>What is it?</strong> Instead of a class creating its own dependencies
+        (<code>new StudentService()</code>), the dependencies are <strong>injected from outside</strong> through the
+        constructor. ASP.NET Core's built-in DI container handles this automatically.</p>
+    <p>Think of it like food delivery — you don't cook (create) the food yourself; someone brings it to your door
+        (constructor).</p>
+    <p><strong>Where is it implemented?</strong></p>
+    <p><strong>Registration</strong> in <code>Program.cs</code> (Lines 35–49):</p>
+    <pre>builder.Services.AddScoped(typeof(IRepository&lt;&gt;), typeof(Repository&lt;&gt;));
+builder.Services.AddScoped&lt;IStudentService, StudentService&gt;();
+builder.Services.AddScoped&lt;IInstructorService, InstructorService&gt;();
+builder.Services.AddScoped&lt;ICourseService, CourseService&gt;();
+builder.Services.AddScoped&lt;IEnrollmentService, EnrollmentService&gt;();
+builder.Services.AddScoped&lt;IAssignmentService, AssignmentService&gt;();
+builder.Services.AddScoped&lt;IGradeService, GradeService&gt;();
+builder.Services.AddScoped&lt;IUserService, UserService&gt;();
+builder.Services.AddScoped&lt;ILegacyStudentService, LegacyStudentService&gt;();
+builder.Services.AddScoped&lt;DashboardFactory&gt;();</pre>
+    <p><strong>Constructor Injection</strong> used in EVERY controller and service:</p>
+    <ul>
+        <li><code>AdminController</code> — receives 5 services via constructor</li>
+        <li><code>StudentController</code> — receives 6 dependencies via constructor</li>
+        <li><code>InstructorController</code> — receives 7 dependencies via constructor</li>
+        <li>All service classes also receive their <code>IRepository&lt;T&gt;</code> via constructor injection</li>
+    </ul>
+
+    <h2>9.3 Layered (N-Tier) Architecture</h2>
+    <p><strong>What is it?</strong> The application is organized in stacked layers where each layer only talks to the
+        layer directly below it.</p>
+    <p>Think of it like a burger — bun, lettuce, patty, bun — each layer sits on top of the next one.</p>
+    <p><strong>Where is it implemented?</strong></p>
+    <pre>┌─────────────────────────────────────────────────┐
+│  PRESENTATION LAYER  (Views/ + Controllers/)    │  ← User sees this
+├─────────────────────────────────────────────────┤
+│  BUSINESS LOGIC LAYER  (Services/)              │  ← Rules &amp; logic live here
+├─────────────────────────────────────────────────┤
+│  DATA ACCESS LAYER  (Data/Repositories/ + EF)   │  ← Talks to the database
+├─────────────────────────────────────────────────┤
+│  DATABASE  (SQL Server)                         │  ← Stores everything
+└─────────────────────────────────────────────────┘</pre>
+    <table>
+        <tr>
+            <th>Layer</th>
+            <th>Folder</th>
+            <th>Example</th>
+        </tr>
+        <tr>
+            <td>Presentation</td>
+            <td><code>Controllers/</code> + <code>Views/</code></td>
+            <td><code>AdminController</code> calls <code>_studentService.GetAllStudentsAsync()</code></td>
+        </tr>
+        <tr>
+            <td>Business Logic</td>
+            <td><code>Services/</code></td>
+            <td><code>StudentService</code> calls <code>_studentRepo.GetAll()</code></td>
+        </tr>
+        <tr>
+            <td>Data Access</td>
+            <td><code>Data/Repositories/</code></td>
+            <td><code>Repository&lt;T&gt;</code> calls EF Core <code>DbSet&lt;T&gt;</code> methods</td>
+        </tr>
+        <tr>
+            <td>Database</td>
+            <td>SQL Server</td>
+            <td>Configured via <code>appsettings.json</code> connection string</td>
+        </tr>
+    </table>
+    <p>Controllers <strong>never</strong> access the database directly. They always go through Services → Repositories →
+        Database.</p>
+
+    <h2>9.4 Separation of Concerns (SoC)</h2>
+    <p><strong>What is it?</strong> Each part of the application deals with ONE concern (one area of functionality) and
+        doesn't mix with others. The UI doesn't contain database code. The database layer doesn't contain HTML.</p>
+    <p><strong>Where is it implemented?</strong></p>
+    <table>
+        <tr>
+            <th>Concern</th>
+            <th>Handled by</th>
+            <th>NOT mixed with</th>
+        </tr>
+        <tr>
+            <td>UI / Display</td>
+            <td><code>Views/</code> (.cshtml files)</td>
+            <td>No C# business logic in views</td>
+        </tr>
+        <tr>
+            <td>Request Handling</td>
+            <td><code>Controllers/</code></td>
+            <td>No database code in controllers</td>
+        </tr>
+        <tr>
+            <td>Business Rules</td>
+            <td><code>Services/</code></td>
+            <td>No HTTP/session code in services</td>
+        </tr>
+        <tr>
+            <td>Database Access</td>
+            <td><code>Data/Repositories/</code></td>
+            <td>No business logic in repositories</td>
+        </tr>
+        <tr>
+            <td>Data Structure</td>
+            <td><code>Models/</code></td>
+            <td>Just properties, no logic</td>
+        </tr>
+        <tr>
+            <td>Design Patterns</td>
+            <td><code>DesignPatterns/</code></td>
+            <td>Separated into its own folder</td>
+        </tr>
+        <tr>
+            <td>Presentation Models</td>
+            <td><code>ViewModels/</code></td>
+            <td>Separate from database models</td>
+        </tr>
+        <tr>
+            <td>Configuration</td>
+            <td><code>Program.cs</code></td>
+            <td>All DI registrations and middleware in one place</td>
+        </tr>
+    </table>
+    <p>The project even separates design patterns into their own folder structure:</p>
+    <pre>DesignPatterns/
+├── Singleton/    → CourseManagementLogger.cs
+├── Factory/      → DashboardFactory.cs + ViewModels/
+└── Adapter/      → StudentAdapter.cs</pre>
+    <hr>
+
+    <!-- ===================== SECTION 10 – DATABASE ===================== -->
+    <h1 id="database">10. 🗃️ Database — Everything You Need to Know</h1>
+    <p>This section covers <strong>every detail</strong> about how the database works in this project — how it's
+        connected, what tables exist, how they relate to each other, how data is seeded, and how the application
+        reads/writes data.</p>
+
+    <h2 id="db-connect">10.1 How the Database is Connected</h2>
+    <p>The database connection involves <strong>3 files</strong> working together:</p>
+
+    <h4>Step 1: Connection String — <code>appsettings.json</code></h4>
+    <p>This file stores the address of your SQL Server database:</p>
+    <pre>{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=DESKTOP-BSVHRGN;Database=LmsDb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
+  }
+}</pre>
+    <p><strong>Breaking down the connection string:</strong></p>
+    <table>
+        <tr>
+            <th>Part</th>
+            <th>Meaning</th>
+        </tr>
+        <tr>
+            <td><code>Server=DESKTOP-BSVHRGN</code></td>
+            <td>The name of the computer running SQL Server (your PC name)</td>
+        </tr>
+        <tr>
+            <td><code>Database=LmsDb</code></td>
+            <td>The database name — EF will create this if it doesn't exist</td>
+        </tr>
+        <tr>
+            <td><code>Trusted_Connection=True</code></td>
+            <td>Uses Windows Authentication (your Windows login) instead of a SQL password</td>
+        </tr>
+        <tr>
+            <td><code>TrustServerCertificate=True</code></td>
+            <td>Trusts the SSL certificate of the server (needed for local development)</td>
+        </tr>
+        <tr>
+            <td><code>MultipleActiveResultSets=true</code></td>
+            <td>Allows multiple queries to run at the same time on the same connection</td>
+        </tr>
+    </table>
+
+    <h4>Step 2: Register DbContext — <code>Program.cs</code> (Lines 19–20)</h4>
+    <p>This tells ASP.NET Core: "Use <code>LmsDbContext</code> as the database, and connect using the connection string
+        from appsettings.json":</p>
+    <pre>builder.Services.AddDbContext&lt;LmsDbContext&gt;(options =&gt;
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));</pre>
+    <ul>
+        <li><code>AddDbContext&lt;LmsDbContext&gt;</code> = Register the database context with the DI container</li>
+        <li><code>UseSqlServer(...)</code> = Use SQL Server as the database provider (not SQLite, not PostgreSQL)</li>
+        <li><code>GetConnectionString("DefaultConnection")</code> = Read the connection string from
+            <code>appsettings.json</code></li>
+    </ul>
+
+    <h4>Step 3: The DbContext Class — <code>Data/LmsDbContext.cs</code></h4>
+    <p>This is the <strong>main bridge</strong> between your C# code and the SQL Server database. It tells Entity
+        Framework:</p>
+    <ul>
+        <li>Which tables exist (via <code>DbSet&lt;T&gt;</code> properties)</li>
+        <li>How tables are related (via Fluent API in <code>OnModelCreating</code>)</li>
+    </ul>
+    <pre>public class LmsDbContext : DbContext
+{
+    public LmsDbContext(DbContextOptions&lt;LmsDbContext&gt; options) : base(options) { }
+
+    // Each DbSet&lt;T&gt; = one database table
+    public DbSet&lt;User&gt; Users =&gt; Set&lt;User&gt;();
+    public DbSet&lt;Student&gt; Students =&gt; Set&lt;Student&gt;();
+    public DbSet&lt;Instructor&gt; Instructors =&gt; Set&lt;Instructor&gt;();
+    public DbSet&lt;Course&gt; Courses =&gt; Set&lt;Course&gt;();
+    public DbSet&lt;Enrollment&gt; Enrollments =&gt; Set&lt;Enrollment&gt;();
+    public DbSet&lt;Assignment&gt; Assignments =&gt; Set&lt;Assignment&gt;();
+    public DbSet&lt;Grade&gt; Grades =&gt; Set&lt;Grade&gt;();
+    public DbSet&lt;Attendance&gt; Attendances =&gt; Set&lt;Attendance&gt;();
+}</pre>
+
+    <h4>The Connection Flow (Visual)</h4>
+    <pre>┌──────────────────┐     reads      ┌────────────────────┐
+│  appsettings.json │ ──────────── → │     Program.cs      │
+│  (connection      │                │ AddDbContext&lt;       │
+│   string)         │                │  LmsDbContext&gt;()    │
+└──────────────────┘                └─────────┬──────────┘
+                                              │ registers
+                                              ▼
+                                    ┌────────────────────┐
+                                    │   LmsDbContext.cs    │
+                                    │  (DbSet&lt;User&gt;,      │
+                                    │   DbSet&lt;Student&gt;,   │
+                                    │   DbSet&lt;Course&gt;...) │
+                                    └─────────┬──────────┘
+                                              │ connects via
+                                              │ EF Core SqlServer
+                                              ▼
+                                    ┌────────────────────┐
+                                    │   SQL Server         │
+                                    │   Database: LmsDb    │
+                                    │   Server: DESKTOP-   │
+                                    │   BSVHRGN            │
+                                    └────────────────────┘</pre>
+
+    <hr>
+
+    <h2 id="db-tables">10.2 All Database Tables (8 Tables)</h2>
+    <p>Every C# model class in <code>Models/</code> becomes a database table. Here's every table:</p>
+
+    <h4>Table 1: <code>Users</code></h4>
+    <p><strong>File:</strong> <code>Models/User.cs</code><br>
+        <strong>Purpose:</strong> Stores login accounts (every person who can log in)
+    </p>
+    <table>
+        <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>UserId</code></td>
+            <td>int (PK)</td>
+            <td>Auto-generated unique ID</td>
+        </tr>
+        <tr>
+            <td><code>Username</code></td>
+            <td>string</td>
+            <td>Login username</td>
+        </tr>
+        <tr>
+            <td><code>PasswordHash</code></td>
+            <td>string</td>
+            <td>SHA-256 hashed password (never stored in plain text)</td>
+        </tr>
+        <tr>
+            <td><code>Role</code></td>
+            <td>string</td>
+            <td><code>"Admin"</code>, <code>"Student"</code>, or <code>"Instructor"</code></td>
+        </tr>
+    </table>
+    <pre>public class User
+{
+    public int UserId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string PasswordHash { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
+
+    // Navigation Properties
+    public Student? Student { get; set; }
+    public Instructor? Instructor { get; set; }
+}</pre>
+
+    <h4>Table 2: <code>Students</code></h4>
+    <p><strong>File:</strong> <code>Models/Student.cs</code><br>
+        <strong>Purpose:</strong> Stores student profile information
+    </p>
+    <table>
+        <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>StudentId</code></td>
+            <td>int (PK)</td>
+            <td>Auto-generated unique ID</td>
+        </tr>
+        <tr>
+            <td><code>UserId</code></td>
+            <td>int (FK → Users)</td>
+            <td>Links to the User login account</td>
+        </tr>
+        <tr>
+            <td><code>Name</code></td>
+            <td>string</td>
+            <td>Student's full name</td>
+        </tr>
+        <tr>
+            <td><code>Email</code></td>
+            <td>string</td>
+            <td>Student's email address</td>
+        </tr>
+    </table>
+    <pre>public class Student
+{
+    public int StudentId { get; set; }
+    public int UserId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+
+    // Navigation Properties
+    public User? User { get; set; }
+    public ICollection&lt;Enrollment&gt; Enrollments { get; set; } = new List&lt;Enrollment&gt;();
+    public ICollection&lt;Grade&gt; Grades { get; set; } = new List&lt;Grade&gt;();
+}</pre>
+
+    <h4>Table 3: <code>Instructors</code></h4>
+    <p><strong>File:</strong> <code>Models/Instructor.cs</code><br>
+        <strong>Purpose:</strong> Stores instructor profile information
+    </p>
+    <table>
+        <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>InstructorId</code></td>
+            <td>int (PK)</td>
+            <td>Auto-generated unique ID</td>
+        </tr>
+        <tr>
+            <td><code>UserId</code></td>
+            <td>int (FK → Users)</td>
+            <td>Links to the User login account</td>
+        </tr>
+        <tr>
+            <td><code>Name</code></td>
+            <td>string</td>
+            <td>Instructor's full name</td>
+        </tr>
+        <tr>
+            <td><code>Department</code></td>
+            <td>string</td>
+            <td>Department they belong to</td>
+        </tr>
+    </table>
+
+    <h4>Table 4: <code>Courses</code></h4>
+    <p><strong>File:</strong> <code>Models/Course.cs</code><br>
+        <strong>Purpose:</strong> Stores course information
+    </p>
+    <table>
+        <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>CourseId</code></td>
+            <td>int (PK)</td>
+            <td>Auto-generated unique ID</td>
+        </tr>
+        <tr>
+            <td><code>Title</code></td>
+            <td>string</td>
+            <td>Course name (e.g., "System Architecture Lab")</td>
+        </tr>
+        <tr>
+            <td><code>Description</code></td>
+            <td>string</td>
+            <td>Course description</td>
+        </tr>
+        <tr>
+            <td><code>InstructorId</code></td>
+            <td>int (FK → Instructors)</td>
+            <td>Which instructor teaches this course</td>
+        </tr>
+    </table>
+
+    <h4>Table 5: <code>Enrollments</code></h4>
+    <p><strong>File:</strong> <code>Models/Enrollment.cs</code><br>
+        <strong>Purpose:</strong> Links students to courses (which student is enrolled in which course)
+    </p>
+    <table>
+        <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>EnrollmentId</code></td>
+            <td>int (PK)</td>
+            <td>Auto-generated unique ID</td>
+        </tr>
+        <tr>
+            <td><code>StudentId</code></td>
+            <td>int (FK → Students)</td>
+            <td>Which student</td>
+        </tr>
+        <tr>
+            <td><code>CourseId</code></td>
+            <td>int (FK → Courses)</td>
+            <td>Which course</td>
+        </tr>
+        <tr>
+            <td><code>EnrollmentDate</code></td>
+            <td>DateTime</td>
+            <td>When they enrolled</td>
+        </tr>
+    </table>
+    <p>This is a <strong>junction/bridge table</strong> — it creates a many-to-many relationship between Students and
+        Courses.</p>
+
+    <h4>Table 6: <code>Assignments</code></h4>
+    <p><strong>File:</strong> <code>Models/Assignment.cs</code><br>
+        <strong>Purpose:</strong> Stores assignments created by instructors for their courses
+    </p>
+    <table>
+        <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>AssignmentId</code></td>
+            <td>int (PK)</td>
+            <td>Auto-generated unique ID</td>
+        </tr>
+        <tr>
+            <td><code>CourseId</code></td>
+            <td>int (FK → Courses)</td>
+            <td>Which course this assignment belongs to</td>
+        </tr>
+        <tr>
+            <td><code>Title</code></td>
+            <td>string</td>
+            <td>Assignment name</td>
+        </tr>
+        <tr>
+            <td><code>DueDate</code></td>
+            <td>DateTime</td>
+            <td>Deadline</td>
+        </tr>
+    </table>
+
+    <h4>Table 7: <code>Grades</code></h4>
+    <p><strong>File:</strong> <code>Models/Grade.cs</code><br>
+        <strong>Purpose:</strong> Stores grades given to students for assignments
+    </p>
+    <table>
+        <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>GradeId</code></td>
+            <td>int (PK)</td>
+            <td>Auto-generated unique ID</td>
+        </tr>
+        <tr>
+            <td><code>AssignmentId</code></td>
+            <td>int (FK → Assignments)</td>
+            <td>Which assignment</td>
+        </tr>
+        <tr>
+            <td><code>StudentId</code></td>
+            <td>int (FK → Students)</td>
+            <td>Which student</td>
+        </tr>
+        <tr>
+            <td><code>Score</code></td>
+            <td>decimal</td>
+            <td>The grade score (e.g., 95.5)</td>
+        </tr>
+    </table>
+
+    <h4>Table 8: <code>Attendances</code></h4>
+    <p><strong>File:</strong> <code>Models/Attendance.cs</code><br>
+        <strong>Purpose:</strong> Tracks student attendance per course per day
+    </p>
+    <table>
+        <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>AttendanceId</code></td>
+            <td>int (PK)</td>
+            <td>Auto-generated unique ID</td>
+        </tr>
+        <tr>
+            <td><code>StudentId</code></td>
+            <td>int (FK → Students)</td>
+            <td>Which student</td>
+        </tr>
+        <tr>
+            <td><code>CourseId</code></td>
+            <td>int (FK → Courses)</td>
+            <td>Which course</td>
+        </tr>
+        <tr>
+            <td><code>Date</code></td>
+            <td>DateTime</td>
+            <td>The date</td>
+        </tr>
+        <tr>
+            <td><code>Status</code></td>
+            <td>string</td>
+            <td><code>"Present"</code>, <code>"Absent"</code>, or <code>"Late"</code></td>
+        </tr>
+    </table>
+
+    <hr>
+
+    <h2 id="db-erd">10.3 Entity Relationship Diagram (ERD)</h2>
+    <p>This shows how all 8 tables are connected to each other:</p>
+    <pre class="erd">
+┌───────────────────┐
+│       Users        │
+│───────────────────│
+│ UserId (PK)        │
+│ Username           │
+│ PasswordHash       │
+│ Role               │
+└──────┬─────┬──────┘
+       │     │
+       │ 1:1 │ 1:1
+       │     │
+       ▼     ▼
+┌────────────┐  ┌──────────────┐
+│  Students   │  │  Instructors  │
+│────────────│  │──────────────│
+│StudentId(PK)│  │InstructorId   │
+│UserId (FK)  │  │  (PK)         │
+│Name         │  │UserId (FK)    │
+│Email        │  │Name           │
+└──┬───┬───┬─┘  │Department     │
+   │   │   │    └──────┬────────┘
+   │   │   │           │
+   │   │   │           │ 1:Many
+   │   │   │           ▼
+   │   │   │    ┌──────────────┐
+   │   │   │    │   Courses     │
+   │   │   │    │──────────────│
+   │   │   │    │CourseId (PK)  │
+   │   │   │    │Title          │
+   │   │   │    │Description    │
+   │   │   │    │InstructorId   │
+   │   │   │    │  (FK)         │
+   │   │   │    └──┬────┬───┬──┘
+   │   │   │       │    │   │
+   │   │   │       │    │   │ 1:Many
+   │   │   │       │    │   ▼
+   │   │   │       │    │ ┌──────────────┐
+   │   │   │       │    │ │ Assignments   │
+   │   │   │       │    │ │──────────────│
+   │   │   │       │    │ │AssignmentId   │
+   │   │   │       │    │ │  (PK)         │
+   │   │   │       │    │ │CourseId (FK)  │
+   │   │   │       │    │ │Title          │
+   │   │   │       │    │ │DueDate        │
+   │   │   │       │    │ └──────┬───────┘
+   │   │   │       │    │        │
+   │   │   │       │    │        │ 1:Many
+   │   │   │       │    │        ▼
+   │   │ Many:Many │    │  ┌───────────┐
+   │   │ (via      │    │  │  Grades    │
+   │   │Enrollments)    │  │───────────│
+   │   │   │       │    │  │GradeId(PK)│
+   │   │   ▼       ▼    │  │AssignmentId│
+   │   │ ┌─────────────┐│  │  (FK)     │
+   │   │ │ Enrollments  ││  │StudentId  │
+   │   │ │─────────────││  │  (FK)     │
+   │   │ │EnrollmentId ││  │Score      │
+   │   │ │  (PK)       ││  └───────────┘
+   │   │ │StudentId(FK)││
+   │   │ │CourseId (FK) ││
+   │   │ │EnrollmentDate││
+   │   │ └─────────────┘│
+   │   │                 │
+   │   │    1:Many       │ 1:Many
+   │   │                 │
+   │   ▼                 ▼
+   │ ┌───────────────────────┐
+   │ │     Attendances        │
+   │ │───────────────────────│
+   │ │AttendanceId (PK)       │
+   │ │StudentId (FK)          │
+   │ │CourseId (FK)           │
+   │ │Date                    │
+   │ │Status                  │
+   │ └───────────────────────┘
+   │
+   │ (Grades also FK → Students)
+   ▼
+</pre>
+
+    <h4>Relationships Summary Table</h4>
+    <table>
+        <tr>
+            <th>Relationship</th>
+            <th>Type</th>
+            <th>Delete Behavior</th>
+            <th>Meaning</th>
+        </tr>
+        <tr>
+            <td>User → Student</td>
+            <td>One-to-One</td>
+            <td>Cascade</td>
+            <td>One user account = one student profile. Delete user → delete student too</td>
+        </tr>
+        <tr>
+            <td>User → Instructor</td>
+            <td>One-to-One</td>
+            <td>Cascade</td>
+            <td>One user account = one instructor profile. Delete user → delete instructor too</td>
+        </tr>
+        <tr>
+            <td>Instructor → Courses</td>
+            <td>One-to-Many</td>
+            <td>Restrict</td>
+            <td>One instructor teaches many courses. Can't delete instructor if they have courses</td>
+        </tr>
+        <tr>
+            <td>Student → Enrollments</td>
+            <td>One-to-Many</td>
+            <td>Cascade</td>
+            <td>One student has many enrollments. Delete student → delete their enrollments</td>
+        </tr>
+        <tr>
+            <td>Course → Enrollments</td>
+            <td>One-to-Many</td>
+            <td>Cascade</td>
+            <td>One course has many enrollments. Delete course → delete its enrollments</td>
+        </tr>
+        <tr>
+            <td>Course → Assignments</td>
+            <td>One-to-Many</td>
+            <td>Cascade</td>
+            <td>One course has many assignments. Delete course → delete its assignments</td>
+        </tr>
+        <tr>
+            <td>Assignment → Grades</td>
+            <td>One-to-Many</td>
+            <td>Cascade</td>
+            <td>One assignment has many grades. Delete assignment → delete its grades</td>
+        </tr>
+        <tr>
+            <td>Student → Grades</td>
+            <td>One-to-Many</td>
+            <td><strong>Restrict</strong></td>
+            <td>One student has many grades. Can't delete student via grades (prevents multiple cascade paths)</td>
+        </tr>
+        <tr>
+            <td>Student → Attendances</td>
+            <td>One-to-Many</td>
+            <td>Cascade</td>
+            <td>One student has many attendance records</td>
+        </tr>
+        <tr>
+            <td>Course → Attendances</td>
+            <td>One-to-Many</td>
+            <td>Cascade</td>
+            <td>One course has many attendance records</td>
+        </tr>
+    </table>
+
+    <hr>
+
+    <h2 id="db-fluent">10.4 How Relationships are Configured (Fluent API)</h2>
+    <p>All relationships are defined in <code>Data/LmsDbContext.cs</code> inside the <code>OnModelCreating()</code>
+        method using <strong>Fluent API</strong>. This is how you tell Entity Framework exactly how the tables connect.
+    </p>
+    <p><strong>What is Fluent API?</strong><br>
+        Instead of using <code>[ForeignKey]</code> attributes on your models (Data Annotations), Fluent API lets you
+        configure everything in one place inside <code>LmsDbContext.cs</code>. It keeps your model classes clean and
+        puts all database logic together.</p>
+    <p><strong>Every relationship configured:</strong></p>
+    <pre>protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    // ===== PRIMARY KEYS =====
+    modelBuilder.Entity&lt;User&gt;().HasKey(u =&gt; u.UserId);
+    modelBuilder.Entity&lt;Student&gt;().HasKey(s =&gt; s.StudentId);
+    modelBuilder.Entity&lt;Instructor&gt;().HasKey(i =&gt; i.InstructorId);
+    modelBuilder.Entity&lt;Course&gt;().HasKey(c =&gt; c.CourseId);
+    modelBuilder.Entity&lt;Enrollment&gt;().HasKey(e =&gt; e.EnrollmentId);
+    modelBuilder.Entity&lt;Assignment&gt;().HasKey(a =&gt; a.AssignmentId);
+    modelBuilder.Entity&lt;Grade&gt;().HasKey(g =&gt; g.GradeId);
+    modelBuilder.Entity&lt;Attendance&gt;().HasKey(a =&gt; a.AttendanceId);
+
+    // ===== RELATIONSHIP: User ↔ Student (One-to-One) =====
+    modelBuilder.Entity&lt;Student&gt;()
+        .HasOne(s =&gt; s.User)              // A Student has ONE User
+        .WithOne(u =&gt; u.Student)          // A User has ONE Student
+        .HasForeignKey&lt;Student&gt;(s =&gt; s.UserId)  // Student.UserId is the FK
+        .OnDelete(DeleteBehavior.Cascade);      // Delete User → Delete Student
+
+    // ===== RELATIONSHIP: User ↔ Instructor (One-to-One) =====
+    modelBuilder.Entity&lt;Instructor&gt;()
+        .HasOne(i =&gt; i.User)
+        .WithOne(u =&gt; u.Instructor)
+        .HasForeignKey&lt;Instructor&gt;(i =&gt; i.UserId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    // ===== RELATIONSHIP: Instructor → Courses (One-to-Many) =====
+    modelBuilder.Entity&lt;Course&gt;()
+        .HasOne(c =&gt; c.Instructor)        // A Course has ONE Instructor
+        .WithMany(i =&gt; i.Courses)         // An Instructor has MANY Courses
+        .HasForeignKey(c =&gt; c.InstructorId)
+        .OnDelete(DeleteBehavior.Restrict);  // Can't delete instructor with courses
+
+    // ===== RELATIONSHIP: Student → Enrollments (One-to-Many) =====
+    modelBuilder.Entity&lt;Enrollment&gt;()
+        .HasOne(e =&gt; e.Student)
+        .WithMany(s =&gt; s.Enrollments)
+        .HasForeignKey(e =&gt; e.StudentId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    // ===== RELATIONSHIP: Course → Enrollments (One-to-Many) =====
+    modelBuilder.Entity&lt;Enrollment&gt;()
+        .HasOne(e =&gt; e.Course)
+        .WithMany(c =&gt; c.Enrollments)
+        .HasForeignKey(e =&gt; e.CourseId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    // ===== RELATIONSHIP: Course → Assignments (One-to-Many) =====
+    modelBuilder.Entity&lt;Assignment&gt;()
+        .HasOne(a =&gt; a.Course)
+        .WithMany(c =&gt; c.Assignments)
+        .HasForeignKey(a =&gt; a.CourseId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    // ===== RELATIONSHIP: Assignment → Grades (One-to-Many) =====
+    modelBuilder.Entity&lt;Grade&gt;()
+        .HasOne(g =&gt; g.Assignment)
+        .WithMany(a =&gt; a.Grades)
+        .HasForeignKey(g =&gt; g.AssignmentId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    // ===== RELATIONSHIP: Student → Grades (One-to-Many) =====
+    modelBuilder.Entity&lt;Grade&gt;()
+        .HasOne(g =&gt; g.Student)
+        .WithMany(s =&gt; s.Grades)
+        .HasForeignKey(g =&gt; g.StudentId)
+        .OnDelete(DeleteBehavior.Restrict);  // RESTRICT to avoid multiple cascade paths
+
+    // ===== RELATIONSHIP: Student → Attendances (One-to-Many) =====
+    modelBuilder.Entity&lt;Attendance&gt;()
+        .HasOne(a =&gt; a.Student)
+        .WithMany()
+        .HasForeignKey(a =&gt; a.StudentId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    // ===== RELATIONSHIP: Course → Attendances (One-to-Many) =====
+    modelBuilder.Entity&lt;Attendance&gt;()
+        .HasOne(a =&gt; a.Course)
+        .WithMany()
+        .HasForeignKey(a =&gt; a.CourseId)
+        .OnDelete(DeleteBehavior.Cascade);
+}</pre>
+    <p><strong>What does <code>OnDelete</code> mean?</strong></p>
+    <table>
+        <tr>
+            <th>Behavior</th>
+            <th>What happens</th>
+        </tr>
+        <tr>
+            <td><code>Cascade</code></td>
+            <td>When the parent is deleted, all its children are <strong>automatically deleted</strong> too. Example:
+                Delete a User → their Student record is also deleted</td>
+        </tr>
+        <tr>
+            <td><code>Restrict</code></td>
+            <td>You <strong>cannot delete</strong> the parent if children exist. Example: Can't delete an Instructor if
+                they have Courses assigned</td>
+        </tr>
+    </table>
+    <p><strong>Why is Student → Grades set to <code>Restrict</code> instead of <code>Cascade</code>?</strong><br>
+        Because <code>Grades</code> can be reached by two cascade paths: (1) Student → Grades and (2) Student →
+        Enrollment → Course → Assignment → Grades. SQL Server doesn't allow two cascade paths to the same table, so one
+        must be <code>Restrict</code>.</p>
+
+    <hr>
+
+    <h2 id="db-nav">10.5 Navigation Properties</h2>
+    <p>Navigation Properties are the C# properties that let you "navigate" from one table to a related table using dot
+        notation, without writing SQL JOINs.</p>
+    <p><strong>What are they?</strong><br>
+        Instead of writing <code>SELECT * FROM Courses WHERE InstructorId = 5</code>, you can simply access
+        <code>instructor.Courses</code> in C# and EF will handle the SQL behind the scenes.</p>
+    <p><strong>All Navigation Properties in the project:</strong></p>
+    <table>
+        <tr>
+            <th>Model</th>
+            <th>Property</th>
+            <th>Type</th>
+            <th>Goes To</th>
+        </tr>
+        <tr>
+            <td><code>User</code></td>
+            <td><code>.Student</code></td>
+            <td><code>Student?</code></td>
+            <td>The student profile for this user</td>
+        </tr>
+        <tr>
+            <td><code>User</code></td>
+            <td><code>.Instructor</code></td>
+            <td><code>Instructor?</code></td>
+            <td>The instructor profile for this user</td>
+        </tr>
+        <tr>
+            <td><code>Student</code></td>
+            <td><code>.User</code></td>
+            <td><code>User?</code></td>
+            <td>The login account for this student</td>
+        </tr>
+        <tr>
+            <td><code>Student</code></td>
+            <td><code>.Enrollments</code></td>
+            <td><code>ICollection&lt;Enrollment&gt;</code></td>
+            <td>All courses this student is enrolled in</td>
+        </tr>
+        <tr>
+            <td><code>Student</code></td>
+            <td><code>.Grades</code></td>
+            <td><code>ICollection&lt;Grade&gt;</code></td>
+            <td>All grades this student has received</td>
+        </tr>
+        <tr>
+            <td><code>Instructor</code></td>
+            <td><code>.User</code></td>
+            <td><code>User?</code></td>
+            <td>The login account for this instructor</td>
+        </tr>
+        <tr>
+            <td><code>Instructor</code></td>
+            <td><code>.Courses</code></td>
+            <td><code>ICollection&lt;Course&gt;</code></td>
+            <td>All courses this instructor teaches</td>
+        </tr>
+        <tr>
+            <td><code>Course</code></td>
+            <td><code>.Instructor</code></td>
+            <td><code>Instructor?</code></td>
+            <td>The instructor who teaches this course</td>
+        </tr>
+        <tr>
+            <td><code>Course</code></td>
+            <td><code>.Enrollments</code></td>
+            <td><code>ICollection&lt;Enrollment&gt;</code></td>
+            <td>All student enrollments in this course</td>
+        </tr>
+        <tr>
+            <td><code>Course</code></td>
+            <td><code>.Assignments</code></td>
+            <td><code>ICollection&lt;Assignment&gt;</code></td>
+            <td>All assignments for this course</td>
+        </tr>
+        <tr>
+            <td><code>Enrollment</code></td>
+            <td><code>.Student</code></td>
+            <td><code>Student?</code></td>
+            <td>The enrolled student</td>
+        </tr>
+        <tr>
+            <td><code>Enrollment</code></td>
+            <td><code>.Course</code></td>
+            <td><code>Course?</code></td>
+            <td>The course they enrolled in</td>
+        </tr>
+        <tr>
+            <td><code>Assignment</code></td>
+            <td><code>.Course</code></td>
+            <td><code>Course?</code></td>
+            <td>The course this assignment belongs to</td>
+        </tr>
+        <tr>
+            <td><code>Assignment</code></td>
+            <td><code>.Grades</code></td>
+            <td><code>ICollection&lt;Grade&gt;</code></td>
+            <td>All grades for this assignment</td>
+        </tr>
+        <tr>
+            <td><code>Grade</code></td>
+            <td><code>.Assignment</code></td>
+            <td><code>Assignment?</code></td>
+            <td>The assignment this grade is for</td>
+        </tr>
+        <tr>
+            <td><code>Grade</code></td>
+            <td><code>.Student</code></td>
+            <td><code>Student?</code></td>
+            <td>The student who received this grade</td>
+        </tr>
+        <tr>
+            <td><code>Attendance</code></td>
+            <td><code>.Student</code></td>
+            <td><code>Student?</code></td>
+            <td>The student whose attendance is recorded</td>
+        </tr>
+        <tr>
+            <td><code>Attendance</code></td>
+            <td><code>.Course</code></td>
+            <td><code>Course?</code></td>
+            <td>The course for which attendance is recorded</td>
+        </tr>
+    </table>
+
+    <hr>
+
+    <h2 id="db-eager">10.6 Eager Loading with <code>.Include()</code></h2>
+    <p><strong>What is it?</strong><br>
+        By default, EF Core uses <strong>lazy loading</strong> — it only loads the specific table you ask for. If you
+        load a <code>Course</code>, the <code>Course.Instructor</code> property will be <code>null</code> unless you
+        explicitly tell EF to load it too. <code>.Include()</code> tells EF: "Also load the related data in the same
+        query."</p>
+    <p><strong>Where is it used in the project?</strong></p>
+    <pre>// CourseService.cs — Load courses WITH their instructor AND assignments
+return await _courseRepo.GetAll()
+    .Include(c =&gt; c.Instructor)    // Also load the Instructor for each course
+    .Include(c =&gt; c.Assignments)   // Also load the Assignments for each course
+    .ToListAsync();
+
+// StudentService.cs — Load student WITH user, enrollments, and their courses
+return await _studentRepo.GetAll()
+    .Include(s =&gt; s.User)          // Also load the User login account
+    .Include(s =&gt; s.Enrollments)   // Also load all enrollments
+        .ThenInclude(e =&gt; e.Course) // AND for each enrollment, load the Course too
+    .FirstOrDefaultAsync(s =&gt; s.StudentId == id);
+
+// EnrollmentService.cs — Load enrollments WITH their course details
+return await _enrollmentRepo.GetAll()
+    .Include(e =&gt; e.Course)        // Also load the Course for each enrollment
+    .Where(e =&gt; e.StudentId == studentId)
+    .ToListAsync();
+
+// InstructorController.cs — Load students WITH their enrollments
+var students = await _studentRepo.GetAll()
+    .Include(s =&gt; s.Enrollments)   // Also load enrollments to check who is in this course
+    .Where(s =&gt; s.Enrollments.Any(e =&gt; e.CourseId == courseId))
+    .ToListAsync();</pre>
+    <p><strong>Without <code>.Include()</code> vs With <code>.Include()</code>:</strong></p>
+    <table>
+        <tr>
+            <th>Without Include</th>
+            <th>With Include</th>
+        </tr>
+        <tr>
+            <td><code>course.Instructor</code> = <code>null</code> ❌</td>
+            <td><code>course.Instructor</code> = <code>{ Name: "Dr. Robert Hill" }</code> ✅</td>
+        </tr>
+        <tr>
+            <td>Would need a separate query to get Instructor</td>
+            <td>EF joins the tables in ONE SQL query</td>
+        </tr>
+    </table>
+
+    <hr>
+
+    <h2 id="db-codefirst">10.7 Code-First Approach</h2>
+    <p><strong>What is it?</strong><br>
+        There are two approaches to using Entity Framework:</p>
+    <table>
+        <tr>
+            <th>Approach</th>
+            <th>How it works</th>
+        </tr>
+        <tr>
+            <td><strong>Database-First</strong></td>
+            <td>You design the database tables first in SQL Server, then EF generates C# classes from them</td>
+        </tr>
+        <tr>
+            <td><strong>Code-First</strong> ✅</td>
+            <td>You write C# classes first, then EF generates the database tables from your classes</td>
+        </tr>
+    </table>
+    <p><strong>This project uses Code-First.</strong> You write models like <code>Student.cs</code>,
+        <code>Course.cs</code>, etc., and EF creates the corresponding SQL Server tables automatically.</p>
+    <p><strong>How it works in this project:</strong></p>
+    <pre>// In Program.cs — on app startup:
+var context = services.GetRequiredService&lt;LmsDbContext&gt;();
+DbInitializer.Initialize(context);
+
+// In DbInitializer.cs:
+public static void Initialize(LmsDbContext context)
+{
+    context.Database.EnsureCreated();  // ← THIS LINE creates the entire database
+                                       //   and all tables from your C# models
+                                       //   if the database doesn't exist yet
+}</pre>
+    <p><code>EnsureCreated()</code> looks at all your <code>DbSet&lt;T&gt;</code> properties in
+        <code>LmsDbContext</code> and all the Fluent API configurations, then generates the SQL
+        <code>CREATE TABLE</code> statements and runs them automatically.</p>
+
+    <hr>
+
+    <h2 id="db-seeding">10.8 Database Seeding (Sample Data)</h2>
+    <p><strong>What is it?</strong><br>
+        Seeding = filling the database with initial/sample data so the app isn't empty when it first runs.</p>
+    <p><strong>Where is it implemented?</strong><br>
+        <strong>File:</strong> <code>Data/DbInitializer.cs</code>
+    </p>
+    <p><strong>What data is seeded?</strong><br>
+        The seeder runs only once — when the database has no users yet (<code>if (context.Users.Any()) return;</code>).
+    </p>
+    <table>
+        <tr>
+            <th>#</th>
+            <th>Entity</th>
+            <th>Seeded Data</th>
+        </tr>
+        <tr>
+            <td>1</td>
+            <td><strong>Admin User</strong></td>
+            <td><code>username: admin</code>, <code>password: admin123</code>, <code>role: Admin</code></td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td><strong>Instructor User</strong></td>
+            <td><code>username: instructor</code>, <code>password: instructor123</code>, <code>role: Instructor</code>
+            </td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td><strong>Instructor Profile</strong></td>
+            <td><code>Dr. Robert Hill</code>, Department: <code>Computer Science</code></td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td><strong>Student User</strong></td>
+            <td><code>username: student</code>, <code>password: student123</code>, <code>role: Student</code></td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td><strong>Student Profile</strong></td>
+            <td><code>Alice Smith</code>, Email: <code>alice.smith@university.edu</code></td>
+        </tr>
+        <tr>
+            <td>6</td>
+            <td><strong>Course 1</strong></td>
+            <td><code>System Architecture Lab</code> — taught by Dr. Robert Hill</td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td><strong>Course 2</strong></td>
+            <td><code>Enterprise Web Development</code> — taught by Dr. Robert Hill</td>
+        </tr>
+        <tr>
+            <td>8</td>
+            <td><strong>Assignment 1</strong></td>
+            <td><code>Design Patterns Lab Submission</code> — for Course 1, due in 7 days</td>
+        </tr>
+        <tr>
+            <td>9</td>
+            <td><strong>Assignment 2</strong></td>
+            <td><code>Entity Framework Schema Mapping</code> — for Course 2, due in 10 days</td>
+        </tr>
+        <tr>
+            <td>10</td>
+            <td><strong>Enrollment</strong></td>
+            <td>Alice Smith enrolled in Course 1</td>
+        </tr>
+        <tr>
+            <td>11</td>
+            <td><strong>Grade</strong></td>
+            <td>Alice Smith scored <code>95.5</code> on Assignment 1</td>
+        </tr>
+    </table>
+    <p><strong>Seeding flow:</strong></p>
+    <pre>public static void Initialize(LmsDbContext context)
+{
+    context.Database.EnsureCreated();    // 1. Create DB if it doesn't exist
+
+    if (context.Users.Any()) return;     // 2. If data exists, skip seeding
+
+    // 3. Create Admin user
+    var adminUser = new User { Username = "admin", PasswordHash = HashPassword("admin123"), Role = "Admin" };
+    context.Users.Add(adminUser);
+
+    // 4. Create Instructor user + profile
+    var instructorUser = new User { Username = "instructor", ... };
+    context.Users.Add(instructorUser);
+    context.SaveChanges();
+
+    var instructor = new Instructor { UserId = instructorUser.UserId, Name = "Dr. Robert Hill", ... };
+    context.Instructors.Add(instructor);
+
+    // 5. Create Student user + profile
+    // 6. Create Courses → Assignments → Enrollment → Grade
+    // ... (each with context.SaveChanges() to generate IDs before using them as FKs)
+}</pre>
+    <p><strong>Note:</strong> Passwords are never stored in plain text. They are hashed using <strong>SHA-256</strong>
+        before saving to the database. The <code>HashPassword()</code> method converts <code>"admin123  "</code> →
+        <code>"240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9"</code>.</p>
+
+    <hr>
+
+    <h2 id="db-flow">10.9 Data Flow — From User Action to Database</h2>
+    <p>Here's the complete journey of data through the application, using "Admin creates a new course" as an example:
+    </p>
+    <pre>User clicks "Create Course" button in the browser
+        │
+        ▼
+┌─────────────────────────────────────────┐
+│  VIEW: Views/Admin/CreateCourse.cshtml   │  ← HTML form with Title, Description,
+│  Sends HTTP POST to /Admin/CreateCourse  │     InstructorId fields
+└─────────────────────┬───────────────────┘
+                      │ HTTP POST
+                      ▼
+┌─────────────────────────────────────────┐
+│  CONTROLLER: AdminController.cs          │  ← CreateCourse(Course course) method
+│  Validates input (ModelState.IsValid)    │     receives form data as a Course object
+│  Calls: _courseService.CreateCourseAsync  │
+└─────────────────────┬───────────────────┘
+                      │ calls service
+                      ▼
+┌─────────────────────────────────────────┐
+│  SERVICE: CourseService.cs               │  ← CreateCourseAsync(course) method
+│  Calls: _courseRepo.AddAsync(course)     │     adds business logic if needed
+│  Calls: _courseRepo.SaveChangesAsync()   │
+└─────────────────────┬───────────────────┘
+                      │ calls repository
+                      ▼
+┌─────────────────────────────────────────┐
+│  REPOSITORY: Repository&lt;Course&gt;.cs       │  ← AddAsync → _dbSet.AddAsync(entity)
+│  Calls: _dbSet.AddAsync(course)          │     SaveChanges → _context.SaveChangesAsync()
+│  Calls: _context.SaveChangesAsync()      │
+└─────────────────────┬───────────────────┘
+                      │ EF Core generates SQL
+                      ▼
+┌─────────────────────────────────────────┐
+│  ENTITY FRAMEWORK CORE                   │  ← Translates C# to SQL:
+│  Generates: INSERT INTO Courses          │     INSERT INTO Courses (Title,
+│  (Title, Description, InstructorId)      │       Description, InstructorId)
+│  VALUES ('System Architecture Lab',     │     VALUES (...)
+│           '...', 1)                      │
+└─────────────────────┬───────────────────┘
+                      │ SQL query
+                      ▼
+┌─────────────────────────────────────────┐
+│  SQL SERVER: Database LmsDb              │  ← Row inserted into Courses table
+│  Table: Courses                          │     CourseId auto-generated
+│  New row created with CourseId = N       │
+└─────────────────────────────────────────┘</pre>
+
+    <hr>
+
+    <h2 id="db-nuget">10.10 NuGet Packages for Database</h2>
+    <p>All database-related packages are defined in <code>LMS.csproj</code>:</p>
+    <table>
+        <tr>
+            <th>Package</th>
+            <th>Version</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td><code>Microsoft.EntityFrameworkCore</code></td>
+            <td>8.0.4</td>
+            <td>Core EF framework — the ORM engine</td>
+        </tr>
+        <tr>
+            <td><code>Microsoft.EntityFrameworkCore.SqlServer</code></td>
+            <td>8.0.4</td>
+            <td>SQL Server database provider (the "translator" for SQL Server)</td>
+        </tr>
+        <tr>
+            <td><code>Microsoft.EntityFrameworkCore.Design</code></td>
+            <td>8.0.4</td>
+            <td>Design-time tools for scaffolding and migrations</td>
+        </tr>
+        <tr>
+            <td><code>Microsoft.EntityFrameworkCore.Tools</code></td>
+            <td>8.0.4</td>
+            <td>CLI tools for <code>dotnet ef</code> commands (migrations, database updates)</td>
+        </tr>
+    </table>
+
+    <hr>
+
+    <h2 id="db-summary">10.11 Summary — Key Database Concepts in One Place</h2>
+    <table>
+        <tr>
+            <th>Concept</th>
+            <th>What it means</th>
+            <th>Where in code</th>
+        </tr>
+        <tr>
+            <td><strong>Connection String</strong></td>
+            <td>The address to find the SQL Server database</td>
+            <td><code>appsettings.json</code></td>
+        </tr>
+        <tr>
+            <td><strong>DbContext</strong></td>
+            <td>The main bridge between C# and the database</td>
+            <td><code>Data/LmsDbContext.cs</code></td>
+        </tr>
+        <tr>
+            <td><strong>DbSet&lt;T&gt;</strong></td>
+            <td>Each one = one database table</td>
+            <td><code>LmsDbContext.cs</code> (Lines 10–17)</td>
+        </tr>
+        <tr>
+            <td><strong>Code-First</strong></td>
+            <td>C# classes are written first, database tables are auto-generated</td>
+            <td>All <code>Models/*.cs</code> files</td>
+        </tr>
+        <tr>
+            <td><strong>Fluent API</strong></td>
+            <td>Configure relationships and keys in <code>OnModelCreating()</code></td>
+            <td><code>LmsDbContext.cs</code> (Lines 19–108)</td>
+        </tr>
+        <tr>
+            <td><strong>Navigation Properties</strong></td>
+            <td>C# properties that link related tables (e.g., <code>student.Enrollments</code>)</td>
+            <td>All model classes</td>
+        </tr>
+        <tr>
+            <td><strong>Eager Loading</strong></td>
+            <td><code>.Include()</code> to load related data in one query</td>
+            <td>Service classes</td>
+        </tr>
+        <tr>
+            <td><strong>Database Seeding</strong></td>
+            <td>Pre-fill database with sample data on first run</td>
+            <td><code>Data/DbInitializer.cs</code></td>
+        </tr>
+        <tr>
+            <td><strong>EnsureCreated()</strong></td>
+            <td>Create the database and tables if they don't exist</td>
+            <td><code>DbInitializer.cs</code> (Line 13)</td>
+        </tr>
+        <tr>
+            <td><strong>Password Hashing</strong></td>
+            <td>SHA-256 encryption of passwords before storing</td>
+            <td><code>DbInitializer.cs</code>, <code>UserService.cs</code></td>
+        </tr>
+        <tr>
+            <td><strong>Cascade Delete</strong></td>
+            <td>Automatically delete children when parent is deleted</td>
+            <td>Fluent API <code>OnDelete(Cascade)</code></td>
+        </tr>
+        <tr>
+            <td><strong>Restrict Delete</strong></td>
+            <td>Prevent parent deletion if children exist</td>
+            <td>Fluent API <code>OnDelete(Restrict)</code></td>
+        </tr>
+    </table>
+
+    <hr>
+
+    <!-- ============ SUMMARY TABLE ============ -->
+    <h1 id="summary">📋 Quick Reference Summary Table</h1>
+    <table class="summary-table">
+        <tr>
+            <th>#</th>
+            <th>Architecture / Pattern</th>
+            <th>Where in Code</th>
+            <th>One-Line Summary</th>
+        </tr>
+        <tr>
+            <td>1</td>
+            <td><strong>MVC</strong></td>
+            <td><code>Models/</code>, <code>Views/</code>, <code>Controllers/</code></td>
+            <td>App split into data, UI, and request handling</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td><strong>Entity Framework</strong></td>
+            <td><code>Data/LmsDbContext.cs</code>, all Models</td>
+            <td>C# classes auto-map to SQL Server tables</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td><strong>Singleton</strong></td>
+            <td><code>DesignPatterns/Singleton/CourseManagementLogger.cs</code></td>
+            <td>Only one logger instance exists in entire app</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td><strong>Factory Method</strong></td>
+            <td><code>DesignPatterns/Factory/DashboardFactory.cs</code></td>
+            <td>Creates different dashboards based on user role</td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td><strong>Adapter</strong></td>
+            <td><code>DesignPatterns/Adapter/StudentAdapter.cs</code></td>
+            <td>Converts old student format to new format</td>
+        </tr>
+        <tr>
+            <td>6</td>
+            <td><strong>DRY</strong></td>
+            <td>Generic <code>Repository&lt;T&gt;</code>, service layer, helper methods</td>
+            <td>Write once, reuse everywhere</td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td><strong>YAGNI</strong></td>
+            <td>Simple sessions, minimal models, no over-engineering</td>
+            <td>Only build what's needed now</td>
+        </tr>
+        <tr>
+            <td>8a</td>
+            <td><strong>SRP</strong> (SOLID)</td>
+            <td>Every service = one entity, every controller = one role</td>
+            <td>Each class has one job</td>
+        </tr>
+        <tr>
+            <td>8b</td>
+            <td><strong>OCP</strong> (SOLID)</td>
+            <td><code>IDashboardViewModel</code> + Factory pattern</td>
+            <td>Extend by adding classes, not modifying old ones</td>
+        </tr>
+        <tr>
+            <td>8c</td>
+            <td><strong>LSP</strong> (SOLID)</td>
+            <td>Dashboard VMs all substitute for <code>IDashboardViewModel</code></td>
+            <td>Child types replace parent types seamlessly</td>
+        </tr>
+        <tr>
+            <td>8d</td>
+            <td><strong>ISP</strong> (SOLID)</td>
+            <td>9 separate service interfaces</td>
+            <td>Small focused interfaces, not one giant one</td>
+        </tr>
+        <tr>
+            <td>8e</td>
+            <td><strong>DIP</strong> (SOLID)</td>
+            <td>Controllers → Interfaces → Implementations</td>
+            <td>Depend on abstractions, not concrete classes</td>
+        </tr>
+        <tr>
+            <td>9</td>
+            <td><strong>Repository Pattern</strong></td>
+            <td><code>Data/Repositories/IRepository.cs</code> + <code>Repository.cs</code></td>
+            <td>Hides database details behind a clean interface</td>
+        </tr>
+        <tr>
+            <td>10</td>
+            <td><strong>Dependency Injection</strong></td>
+            <td><code>Program.cs</code> registrations + all constructors</td>
+            <td>Dependencies provided from outside, not created inside</td>
+        </tr>
+        <tr>
+            <td>11</td>
+            <td><strong>Layered Architecture</strong></td>
+            <td>Presentation → Services → Repositories → Database</td>
+            <td>Code organized in layers, each talks only to the next</td>
+        </tr>
+        <tr>
+            <td>12</td>
+            <td><strong>Separation of Concerns</strong></td>
+            <td>Clean folder structure, no mixing of responsibilities</td>
+            <td>Each folder handles one area of the application</td>
+        </tr>
+    </table>
+    <hr>
+
+    <!-- ============ FOLDER STRUCTURE ============ -->
+    <h1 id="folder">📁 Project Folder Structure Overview</h1>
+    <pre>LMS/
+├── Controllers/                    ← MVC Controllers (Presentation Layer)
+│   ├── AccountController.cs
+│   ├── AdminController.cs
+│   ├── HomeController.cs
+│   ├── InstructorController.cs
+│   └── StudentController.cs
+│
+├── Models/                         ← Entity Framework Models (Data Layer)
+│   ├── User.cs
+│   ├── Student.cs
+│   ├── Instructor.cs
+│   ├── Course.cs
+│   ├── Enrollment.cs
+│   ├── Assignment.cs
+│   ├── Grade.cs
+│   ├── Attendance.cs
+│   └── LegacyStudent.cs           ← Used by Adapter Pattern
+│
+├── Views/                          ← MVC Views (Presentation Layer)
+│   ├── Account/
+│   ├── Admin/
+│   ├── Home/
+│   ├── Instructor/
+│   ├── Student/
+│   └── Shared/
+│
+├── ViewModels/                     ← Presentation Models
+│   └── LoginViewModel.cs
+│
+├── Services/                       ← Business Logic Layer
+│   ├── Interfaces/                 ← ISP + DIP (abstractions)
+│   │   ├── ICourseService.cs
+│   │   ├── IStudentService.cs
+│   │   ├── IInstructorService.cs
+│   │   ├── IEnrollmentService.cs
+│   │   ├── IAssignmentService.cs
+│   │   ├── IGradeService.cs
+│   │   ├── IAttendanceService.cs
+│   │   ├── IUserService.cs
+│   │   └── ILegacyStudentService.cs
+│   └── Implementations/           ← SRP (each service = one entity)
+│       ├── CourseService.cs
+│       ├── StudentService.cs
+│       ├── InstructorService.cs
+│       ├── EnrollmentService.cs
+│       ├── AssignmentService.cs
+│       ├── GradeService.cs
+│       ├── AttendanceService.cs
+│       ├── UserService.cs
+│       └── LegacyStudentService.cs
+│
+├── Data/                           ← Data Access Layer
+│   ├── LmsDbContext.cs             ← Entity Framework context
+│   ├── DbInitializer.cs           ← Database seeder
+│   └── Repositories/              ← Repository Pattern + DRY
+│       ├── IRepository.cs
+│       └── Repository.cs
+│
+├── DesignPatterns/                  ← Design Patterns (Separation of Concerns)
+│   ├── Singleton/
+│   │   └── CourseManagementLogger.cs
+│   ├── Factory/
+│   │   ├── IDashboardViewModel.cs
+│   │   ├── DashboardFactory.cs
+│   │   └── ViewModels/
+│   │       ├── AdminDashboardViewModel.cs
+│   │       ├── InstructorDashboardViewModel.cs
+│   │       └── StudentDashboardViewModel.cs
+│   └── Adapter/
+│       └── StudentAdapter.cs
+│
+├── Program.cs                      ← DI Container + App Configuration
+├── appsettings.json                ← Database connection string
+└── LMS.csproj                      ← NuGet packages (EF Core 8.0.4)</pre>
+
+    <hr>
+
+    <p class="footer"><strong>Tip for presentation:</strong> Open the actual files in Visual Studio and point to the
+        specific lines mentioned above to show the evaluator exactly where each pattern lives in your code.</p>
+
+</body>
+<script>
+    (function () {
+        const toggleBtn = document.getElementById('darkModeToggle');
+        const body = document.body;
+
+        // Load saved preference
+        const saved = localStorage.getItem('darkMode');
+        if (saved === 'true') {
+            body.classList.add('dark-mode');
+            toggleBtn.textContent = '☀️ Light';
+        }
+
+        // Toggle on click
+        toggleBtn.addEventListener('click', function () {
+            body.classList.toggle('dark-mode');
+            const isDark = body.classList.contains('dark-mode');
+            toggleBtn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+            localStorage.setItem('darkMode', isDark);
+        });
+    })();
+</script>
+
+</html>

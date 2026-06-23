@@ -1,0 +1,71 @@
+@model IEnumerable<LMS.Models.Course>
+@{
+    var enrolledIds = ViewBag.EnrolledCourseIds as List<int> ?? new List<int>();
+    ViewData["Title"] = "Enroll in Courses";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12 bg-white p-4 rounded-4 shadow-sm border">
+            <h2 class="fw-bold mb-1 text-indigo-950"><i class="bi bi-book-half text-primary me-2"></i>Course Catalog</h2>
+            <p class="text-muted mb-0">Browse available classes and register. Click enroll to save registration to SQL Server.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        @if (Model.Any())
+        {
+            @foreach (var course in Model)
+            {
+                var isEnrolled = enrolledIds.Contains(course.CourseId);
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 border-light-subtle shadow-sm rounded-4">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold text-indigo-900 mb-0">@course.Title</h5>
+                                @if (isEnrolled)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 small rounded-pill">
+                                        <i class="bi bi-check-circle me-1"></i> Enrolled
+                                    </span>
+                                }
+                            </div>
+                            
+                            <p class="text-secondary small flex-grow-1">@course.Description</p>
+                            
+                            <div class="border-top pt-3 mt-3 d-flex justify-content-between align-items-center">
+                                <span class="text-secondary small font-monospace">Instructor ID: @course.InstructorId</span>
+                                @if (isEnrolled)
+                                {
+                                    <button class="btn btn-sm btn-outline-success" disabled>
+                                        <i class="bi bi-check2-all me-1"></i> Registered
+                                    </button>
+                                }
+                                else
+                                {
+                                    <form asp-action="Enroll" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="courseId" value="@course.CourseId" />
+                                        <button type="submit" class="btn btn-sm btn-primary px-3">
+                                            <i class="bi bi-journal-plus me-1"></i> Register Course
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-md-12">
+                <div class="alert alert-info text-center py-4 rounded-3">
+                    <i class="bi bi-journal-x fs-3 d-block mb-2"></i>
+                    <h6>No Courses Available</h6>
+                    <p class="text-secondary small mb-0">No courses are registered in the catalog at this time.</p>
+                </div>
+            </div>
+        }
+    </div>
+</div>

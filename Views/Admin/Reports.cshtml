@@ -1,0 +1,99 @@
+@model IEnumerable<LMS.Models.Course>
+@{
+    ViewData["Title"] = "Academic Reports";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12 bg-white p-4 rounded-4 shadow-sm border">
+            <h2 class="fw-bold mb-1 text-indigo-950"><i class="bi bi-file-earmark-bar-graph text-primary me-2"></i>Academic Reports</h2>
+            <p class="text-muted mb-0">Overview of university enrollment metrics and course statistics.</p>
+        </div>
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card p-3 border-0 bg-light-subtle shadow-sm border border-light-subtle">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-secondary uppercase fw-semibold small text-uppercase mb-1">Total Enrolled Students</h6>
+                        <h3 class="fw-bold mb-0 text-dark">@ViewBag.TotalStudentsCount</h3>
+                    </div>
+                    <i class="bi bi-people-fill fs-2 text-secondary opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 border-0 bg-light-subtle shadow-sm border border-light-subtle">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-secondary uppercase fw-semibold small text-uppercase mb-1">Active Faculty</h6>
+                        <h3 class="fw-bold mb-0 text-dark">@ViewBag.TotalInstructorsCount</h3>
+                    </div>
+                    <i class="bi bi-person-workspace fs-2 text-secondary opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 border-0 bg-light-subtle shadow-sm border border-light-subtle">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-secondary uppercase fw-semibold small text-uppercase mb-1">Offered Courses</h6>
+                        <h3 class="fw-bold mb-0 text-dark">@ViewBag.TotalCoursesCount</h3>
+                    </div>
+                    <i class="bi bi-book-half fs-2 text-secondary opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-light-subtle shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <h5 class="fw-bold mb-0">Course Popularity & Status</h5>
+        </div>
+        <div class="card-body p-4">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Course Title</th>
+                                <th>Instructor</th>
+                                <th>Active Enrollments</th>
+                                <th>Total Assignments</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var course in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold text-indigo-950">@course.Title</td>
+                                    <td>@course.Instructor?.Name</td>
+                                    <td>
+                                        <span class="badge bg-primary rounded-pill px-3">
+                                            @(course.Enrollments?.Count ?? 0) Students
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary rounded-pill px-3">
+                                            @(course.Assignments?.Count ?? 0) Tasks
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info py-4 text-center mb-0">
+                    <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
+                    <h6>No Academic Data Found</h6>
+                </div>
+            }
+        </div>
+    </div>
+</div>
